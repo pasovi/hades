@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+.venv/
+.ipynb_checkpoints/
+.DS_Store
+
+# simulation output: runs, horizons, movies
+*.h5
+*.mp4
+*.gif
+quickstart_output/
+movie_output/
+
+# kept: test data and the animations of the README
+!tests/data/*
+!docs/*.gif
+
+# local scratch
+/test.ipynb

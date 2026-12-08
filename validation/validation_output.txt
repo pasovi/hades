@@ -1,0 +1,194 @@
+Python run: Run(5891 x 2501 snapshots, t in [1, 5881.57], r in [0, 160], outcome: collapse)  steps: 1837733  wall: 712 s
+
+====================================================================================================
+SOLVER 1: Python fixed-step run against the Julia run (same algorithm, same amplitude)
+====================================================================================================
+snapshots: 5891 (Julia 5891);  max |t - t_Julia| = 0.0e+00;  steps 1837733 (Julia 1837733);  t_end 5881.7456001593 (Julia 5881.7456001593)
+max |difference| over all 5891 snapshots and all radii:  R 0.0e+00   U 0.0e+00   M 0.0e+00   eps 0.0e+00
+final state (full grid):  R 0.0e+00   U 0.0e+00   M 0.0e+00   eps 0.0e+00
+
+====================================================================================================
+SOLVER 2: Python fixed-step run against the Mathematica run of the paper
+====================================================================================================
+The codes agree to round-off at first; round-off then seeds the secular mode of the outer boundary,
+which shifts the time labels of the whole slice through the normalisation A(r_max) = 1.  `shift` is the
+change of label that maps one run onto the other (from the areal radius of the shell r = 80) and
+`after shift` the remaining difference.  Relative differences for r <= 100.
+last snapshot: Python 5881.573, Mathematica 5885.566
+      t      same label: eps        R         shift dt     dt/t      after shift: eps        R
+      2.00          3.6e-12   8.3e-13    +3.23e-12  +1.6e-12           1.5e-12   2.3e-14
+      9.98          7.6e-11   1.9e-11    +3.77e-10  +3.8e-11           6.5e-13   5.1e-14
+     44.93          2.2e-08   5.6e-09    -5.02e-07  -1.1e-08           8.4e-13   2.3e-13
+     99.84          1.7e-07   4.2e-08    -8.34e-06  -8.4e-08           9.0e-13   9.5e-14
+    500.20          6.6e-06   1.6e-06    -1.62e-03  -3.2e-06           3.3e-12   8.5e-13
+   1000.40          3.1e-05   7.4e-06    -1.50e-02  -1.5e-05           4.1e-12   1.1e-12
+   1999.79          1.4e-04   3.3e-05    -1.38e-01  -6.9e-05           4.3e-11   1.1e-11
+   3000.19          5.4e-04   1.3e-04    -5.06e-01  -1.7e-04           3.7e-11   9.4e-12
+   3439.49          1.0e-03   2.6e-04    -7.82e-01  -2.3e-04           3.9e-11   9.8e-12
+   3999.59          2.3e-03   5.8e-04    -1.27e+00  -3.2e-04           5.7e-10   3.4e-12
+   4999.99          1.1e-02   2.8e-03    -2.59e+00  -5.2e-04           1.2e-06   2.0e-08
+   5500.18          3.6e-02   8.9e-03    -3.51e+00  -6.4e-04           5.0e-06   1.2e-07
+   5799.70          2.1e-01   4.7e-02    -4.15e+00  -7.2e-04           9.3e-06   2.5e-07
+
+====================================================================================================
+BOUNDARY: apparent and event horizon of the boundary black hole
+====================================================================================================
+paper / Julia notebooks      t_AH =   3439.26   r_AH =   40.28   t_EH(0) =   174.37   r_EH(end) =   52.64
+hades, paper's data          t_AH =  3439.257   r_AH =  40.282   t_EH(0) =  174.363   r_EH(end) =  52.635   last slice  5885.566
+hades, Python run            t_AH =  3438.475   r_AH =  40.282   t_EH(0) =  174.355   r_EH(end) =  52.636   last slice  5881.573
+boundary event horizon t_EH(r) against the Mathematica curve (solEH):
+      r      Mathematica   hades on the paper's data          hades on the Python run
+     0.0      174.368      174.363 (-0.005)                   174.355 (-0.013)
+    10.0      331.737      331.732 (-0.005)                   331.721 (-0.016)
+    20.0      550.943      550.937 (-0.005)                   550.920 (-0.022)
+    30.0      896.808      896.802 (-0.007)                   896.772 (-0.037)
+    40.0     1655.326     1655.317 (-0.010)                  1655.213 (-0.113)
+    50.0     4376.172     4376.144 (-0.028)                  4374.373 (-1.799)
+
+====================================================================================================
+BULK on the boundary data of the paper (the data the Julia results were computed from)
+====================================================================================================
+BulkGeometry built in 6 s
+
+Ricci scalar, first order, outside the horizon of the local brane (Julia: ricci_maps_hires.h5, every 10th point of the 801 x 601 maps)
+  t =     50   max |Delta_R| = 0.1154 % (ref 0.1154 %)   |difference| in percentage points: median 5.1e-10, max 5.2e-07 for r >= 2, max 5.6e-04 in the first cell (r = 0.05)
+  t =    250   max |Delta_R| = 0.1253 % (ref 0.1253 %)   |difference| in percentage points: median 7.8e-10, max 7.0e-06 for r >= 2, max 1.4e-03 in the first cell (r = 0.05)
+  t =    750   max |Delta_R| = 0.1628 % (ref 0.1626 %)   |difference| in percentage points: median 1.0e-09, max 4.5e-05 for r >= 2, max 1.5e-04 in the first cell (r = 0.05)
+  t =   1500   max |Delta_R| = 0.2260 % (ref 0.2250 %)   |difference| in percentage points: median 1.4e-09, max 1.3e-04 for r >= 2, max 1.1e-03 in the first cell (r = 0.05)
+  Delta_R at (t, r, z) = (500, 40, 30): LO -3.062 %, NLO 0.0236 %   (Julia: -3.1 %, +0.02 %)
+
+Event horizon, first order, 13 slices x 81 radii (Julia: EH_nlo1.h5)
+  t =     50   funnel edge   nan (ref   nan)   status mismatches 0   max rel diff 1.3e-11 (r = 68: 17.0363, ref 17.0363)   differ by more than 1e-3 at r = none   [124947 rays, 5.3 s]
+  t =    100   funnel edge   nan (ref   nan)   status mismatches 0   max rel diff 1.5e-04 (r = 2: 23.7072, ref 23.7036)   differ by more than 1e-3 at r = none   [126432 rays, 5.0 s]
+  t =    150   funnel edge   nan (ref   nan)   status mismatches 0   max rel diff 2.3e-04 (r = 4: 28.2191, ref 28.2126)   differ by more than 1e-3 at r = none   [125125 rays, 5.0 s]
+  t =    175   funnel edge   2.0 (ref   2.0)   status mismatches 0   max rel diff 3.1e-04 (r = 6: 30.1531, ref 30.1438)   differ by more than 1e-3 at r = none   [123798 rays, 5.4 s]
+  t =    200   funnel edge   2.0 (ref   2.0)   status mismatches 0   max rel diff 1.7e-03 (r = 2: 1.6891, ref 1.6919)   differ by more than 1e-3 at r = 2   [126418 rays, 8.6 s]
+  t =    250   funnel edge   6.0 (ref   6.0)   status mismatches 0   max rel diff 3.2e-04 (r = 10: 33.9596, ref 33.9488)   differ by more than 1e-3 at r = none   [119657 rays, 6.7 s]
+  t =    300   funnel edge  10.0 (ref  10.0)   status mismatches 0   max rel diff 1.7e-04 (r = 12: 34.6118, ref 34.6061)   differ by more than 1e-3 at r = none   [116069 rays, 5.3 s]
+  t =    500   funnel edge  18.0 (ref  18.0)   status mismatches 0   max rel diff 1.2e-02 (r = 18: 0.2882, ref 0.2918)   differ by more than 1e-3 at r = 18   [122096 rays, 8.7 s]
+  t =    750   funnel edge  28.0 (ref  28.0)   status mismatches 0   max rel diff 1.5e-04 (r = 32: 50.9444, ref 50.9367)   differ by more than 1e-3 at r = none   [113243 rays, 5.0 s]
+  t =   1000   funnel edge  34.0 (ref  34.0)   status mismatches 0   max rel diff 2.3e-04 (r = 36: 56.5879, ref 56.5749)   differ by more than 1e-3 at r = none   [109516 rays, 4.7 s]
+  t =   1500   funnel edge  40.0 (ref  40.0)   status mismatches 0   max rel diff 2.5e-04 (r = 40: 60.9666, ref 60.9515)   differ by more than 1e-3 at r = none   [105652 rays, 4.6 s]
+  t =   2000   funnel edge  44.0 (ref  44.0)   status mismatches 0   max rel diff 2.3e-04 (r = 44: 77.2380, ref 77.2203)   differ by more than 1e-3 at r = none   [103241 rays, 4.1 s]
+  t =   3000   funnel edge  48.0 (ref  48.0)   status mismatches 0   max rel diff 3.4e-11 (r = 52: 113.5527, ref 113.5527)   differ by more than 1e-3 at r = none   [99093 rays, 3.7 s]
+  -> 1053 points: 0 status mismatches; 2 points differ by more than 1e-3 (max 1.2e-02), the others by at most 3.2e-04;  72 s
+
+Event horizon, leading order (Julia: EH_nlo0.h5)
+  t =     50   funnel edge   nan (ref   nan)   status mismatches 0   max rel diff 7.1e-05 (r = 10: 18.1011, ref 18.0998)   differ by more than 1e-3 at r = none   [123561 rays, 4.5 s]
+  t =    100   funnel edge   nan (ref   nan)   status mismatches 0   max rel diff 5.8e-04 (r = 0: 24.8841, ref 24.8696)   differ by more than 1e-3 at r = none   [129672 rays, 4.5 s]
+  t =    150   funnel edge   nan (ref   nan)   status mismatches 0   max rel diff 2.8e-02 (r = 0: 22.7162, ref 22.0924)   differ by more than 1e-3 at r = 0   [132174 rays, 4.8 s]
+  t =    175   funnel edge   nan (ref   nan)   status mismatches 0   max rel diff 3.3e-01 (r = 0: 3.3061, ref 2.4923)   differ by more than 1e-3 at r = 0, 2, 4, 10   [129063 rays, 4.8 s]
+  t =    200   funnel edge   2.0 (ref   2.0)   status mismatches 0   max rel diff 1.3e-01 (r = 2: 5.7180, ref 5.0487)   differ by more than 1e-3 at r = 2, 4, 6   [129437 rays, 4.8 s]
+  t =    250   funnel edge   6.0 (ref   6.0)   status mismatches 0   max rel diff 6.7e-02 (r = 6: 15.6059, ref 14.6311)   differ by more than 1e-3 at r = 6, 8, 10   [132412 rays, 4.7 s]
+  t =    300   funnel edge  10.0 (ref  10.0)   status mismatches 0   max rel diff 1.9e-02 (r = 10: 27.1347, ref 26.6288)   differ by more than 1e-3 at r = 10, 12   [124250 rays, 4.5 s]
+  t =    500   funnel edge  18.0 (ref  18.0)   status mismatches 0   max rel diff 1.6e-01 (r = 18: 5.2160, ref 4.5095)   differ by more than 1e-3 at r = 18, 20, 22   [126066 rays, 5.4 s]
+  t =    750   funnel edge  28.0 (ref  28.0)   status mismatches 0   max rel diff 9.3e-03 (r = 28: 39.0977, ref 38.7384)   differ by more than 1e-3 at r = 28, 30, 32   [113902 rays, 4.1 s]
+  t =   1000   funnel edge  32.0 (ref  32.0)   status mismatches 0   max rel diff 7.7e-01 (r = 32: 4.2854, ref 2.4222)   differ by more than 1e-3 at r = 32, 34   [117369 rays, 7.3 s]
+  t =   1500   funnel edge  40.0 (ref  40.0)   status mismatches 0   max rel diff 3.1e-03 (r = 40: 62.5989, ref 62.4031)   differ by more than 1e-3 at r = 40   [99865 rays, 3.7 s]
+  t =   2000   funnel edge  44.0 (ref  44.0)   status mismatches 0   max rel diff 5.4e-03 (r = 44: 77.6114, ref 77.1966)   differ by more than 1e-3 at r = 44   [98282 rays, 3.8 s]
+  t =   3000   funnel edge  48.0 (ref  48.0)   status mismatches 0   max rel diff 7.6e-05 (r = 74: 135.5290, ref 135.5188)   differ by more than 1e-3 at r = none   [100461 rays, 3.7 s]
+  -> 1053 points: 0 status mismatches; 23 points differ by more than 1e-3 (max 7.7e-01), the others by at most 9.6e-04;  61 s
+
+Event horizon without the restriction to the exterior of the boundary black hole (Julia: EH_nlo1_unrestricted.h5)
+  t =    250   funnel edge   nan (ref   nan)   status mismatches 0   max rel diff 7.6e-05 (r = 160: 38.0436, ref 38.0407)   differ by more than 1e-3 at r = none   [117342 rays, 3.5 s]
+  t =   2000   funnel edge   nan (ref   nan)   status mismatches 0   max rel diff 1.6e-11 (r = 52: 99.0122, ref 99.0122)   differ by more than 1e-3 at r = none   [130464 rays, 2.7 s]
+  -> 162 points: 0 status mismatches; 0 points differ by more than 1e-3 (max 7.6e-05), the others by at most 7.6e-05;  6 s
+
+Apparent horizon, first order, 13 slices x 1600 radii (Julia: AH_nlo1.h5)
+  t =     50   converged True   z_AH(0) = 16.958213   max rel diff 1.6e-11
+  t =    100   converged True   z_AH(0) = 23.762376   max rel diff 1.5e-11
+  t =    150   converged True   z_AH(0) = 28.699093   max rel diff 1.6e-11
+  t =    175   converged True   z_AH(0) = 30.738644   max rel diff 1.6e-11
+  t =    200   converged True   z_AH(0) = 32.559560   max rel diff 1.7e-11
+  t =    250   converged True   z_AH(0) = 35.667741   max rel diff 1.7e-11
+  t =    300   converged True   z_AH(0) = 38.205895   max rel diff 1.7e-11
+  t =    500   converged True   z_AH(0) = 44.639003   max rel diff 1.7e-11
+  t =    750   converged True   z_AH(0) = 48.105668   max rel diff 1.9e-11
+  t =   1000   converged True   z_AH(0) = 49.216671   max rel diff 1.9e-11
+  t =   1500   converged True   z_AH(0) = 48.360336   max rel diff 1.4e-11
+  t =   2000   converged True   z_AH(0) = 45.556797   max rel diff 1.5e-11
+  t =   3000   converged True   z_AH(0) = 37.104645   max rel diff 1.9e-11
+  -> max rel diff 1.9e-11
+
+Boundary-anchored marginally trapped surfaces at t = 4000 (Julia: funnel_family_t4000.h5)
+  apparent horizon (dr = 0.02): max rel diff 4.6e-11
+  boundary horizons at t = 4000: trapped shell [27.068, 47.124] (ref [27.075, 47.122]),  r_EH = 49.191 (ref 49.191)
+  anchor   2.500   converged True   slope/B = 1.000000   points 5995 (ref 2265)   max |dz| = 1.6e-08 (interpolated)   (z up to 34.6)
+  anchor  20.000   converged True   slope/B = 1.000000   points 5001 (ref 1934)   max |dz| = 3.9e-09 (interpolated)   (z up to 58.6)
+  anchor  40.000   converged True   slope/B = 1.000000   points 5001 (ref 1934)   max |dz| = 4.2e-09 (interpolated)   (z up to 143.9)
+  anchor  47.122   converged True   slope/B = 1.000000   points 6197 (ref 1850)   max |dz| = 6.5e-09 (interpolated)   (z up to 151.0)
+  anchor  60.000   converged True   slope/B = 1.000000   points 5001 (ref 1934)   max |dz| = 6.9e-09 (interpolated)   (z up to 154.7)
+  anchor 100.000   converged True   slope/B = 1.000000   points 5001 (ref 1934)   max |dz| = 5.2e-09 (interpolated)   (z up to 153.7)
+  anchor 145.000   converged True   slope/B = 1.000000   points 3726 (ref 2064)   max |dz| = 2.3e-09 (interpolated)   (z up to 152.5)
+
+====================================================================================================
+CONTROLS: the points on the wall of the funnel
+====================================================================================================
+(a) Event horizon with the boundary event horizon of the reference (Mathematica curve) in place of the
+    one recomputed by this package.
+  first order:
+  t =    200   funnel edge   2.0 (ref   2.0)   status mismatches 0   max rel diff 1.6e-04 (r = 4: 23.0017, ref 22.9980)   differ by more than 1e-3 at r = none   [126364 rays, 7.2 s]
+  t =    500   funnel edge  18.0 (ref  18.0)   status mismatches 0   max rel diff 3.7e-04 (r = 20: 32.2387, ref 32.2269)   differ by more than 1e-3 at r = none   [122636 rays, 9.3 s]
+  t =   2000   funnel edge  44.0 (ref  44.0)   status mismatches 0   max rel diff 2.3e-04 (r = 44: 77.2380, ref 77.2203)   differ by more than 1e-3 at r = none   [103241 rays, 3.7 s]
+  -> 243 points: 0 status mismatches; 0 points differ by more than 1e-3 (max 3.7e-04), the others by at most 3.7e-04;  20 s
+
+(b) Dependence on the resolution of the search over directions (same boundary event horizon as the
+    reference).  The Julia numbers are the output of validation/julia_dir_tol.jl.
+    order      t      r      dir_tol = 1e-4, 1e-5, 1e-6:  hades                             Julia
+    LO       175      0         3.30605    3.93996    4.77052          2.49227    3.17095    4.26820
+    LO       150      0        22.71621   22.99639   22.99858         22.09235   22.50607   22.67899
+    LO       500     18         5.21597    5.85905    7.40506          4.50951    5.04189    6.13116
+    LO      2000     44        77.61138   77.61138   77.61138         77.19656   77.19656   77.19656
+    NLO     2000     44        77.23804   77.23804   77.23804         77.22027   77.23804   77.23804
+    NLO      500     18         0.29180    0.29180    0.29180          0.29177    0.29177    0.29177
+    NLO     2000    100       108.26794  108.26794  108.26794        108.26794  108.26794  108.26794
+
+====================================================================================================
+PIPELINE: collapse and bulk both from this package (Python fixed-step run)
+====================================================================================================
+Delta_R at (500, 40, 30): LO -3.062 %, NLO 0.0236 %   (Julia: -3.1 %, +0.02 %)
+
+Event horizon, first order (Julia: EH_nlo1.h5)
+  t =    100   funnel edge   nan (ref   nan)   status mismatches 0   max rel diff 1.5e-04 (r = 2: 23.7072, ref 23.7036)   differ by more than 1e-3 at r = none   [126432 rays, 4.5 s]
+  t =    500   funnel edge  18.0 (ref  18.0)   status mismatches 0   max rel diff 5.5e-02 (r = 18: 0.2757, ref 0.2918)   differ by more than 1e-3 at r = 18   [122402 rays, 8.7 s]
+  t =   2000   funnel edge  44.0 (ref  44.0)   status mismatches 0   max rel diff 2.4e-04 (r = 44: 77.2389, ref 77.2203)   differ by more than 1e-3 at r = none   [103241 rays, 3.7 s]
+  t =   3000   funnel edge  48.0 (ref  48.0)   status mismatches 0   max rel diff 4.5e-04 (r = 160: 131.8765, ref 131.9363)   differ by more than 1e-3 at r = none   [99093 rays, 3.4 s]
+  -> 324 points: 0 status mismatches; 1 points differ by more than 1e-3 (max 5.5e-02), the others by at most 4.5e-04;  20 s
+
+Event horizon, leading order (Julia: EH_nlo0.h5)
+  t =    500   funnel edge  18.0 (ref  18.0)   status mismatches 0   max rel diff 1.6e-01 (r = 18: 5.2147, ref 4.5095)   differ by more than 1e-3 at r = 18, 20, 22   [126066 rays, 5.1 s]
+  t =   2000   funnel edge  44.0 (ref  44.0)   status mismatches 0   max rel diff 5.4e-03 (r = 44: 77.6122, ref 77.1966)   differ by more than 1e-3 at r = 44   [98867 rays, 3.6 s]
+  -> 162 points: 0 status mismatches; 4 points differ by more than 1e-3 (max 1.6e-01), the others by at most 5.3e-04;  9 s
+
+Apparent horizon (Julia: AH_nlo1.h5)
+  t =    100   converged True   z_AH(0) = 23.762377   max rel diff 1.4e-07
+  t =    500   converged True   z_AH(0) = 44.639038   max rel diff 7.2e-06
+  t =   2000   converged True   z_AH(0) = 45.555853   max rel diff 1.7e-04
+  t =   3000   converged True   z_AH(0) = 37.099684   max rel diff 4.2e-04
+  -> max rel diff 4.2e-04
+
+Boundary-anchored surfaces at t = 4000 (Julia: funnel_family_t4000.h5)
+  apparent horizon (dr = 0.02): max rel diff 8.0e-04
+  boundary horizons at t = 4000: trapped shell [27.047, 47.131] (ref [27.075, 47.122]),  r_EH = 49.194 (ref 49.191)
+  anchor  20.000   converged True   slope/B = 1.000000   points 5001 (ref 1934)   max |dz| = 1.5e-02 (interpolated)   (z up to 58.6)
+  anchor  47.122   converged True   slope/B = 1.000000   points 6200 (ref 1850)   max |dz| = 2.1e-02 (interpolated)   (z up to 151.0)
+  anchor 100.000   converged True   slope/B = 1.000000   points 5001 (ref 1934)   max |dz| = 2.5e-02 (interpolated)   (z up to 153.7)
+
+====================================================================================================
+ADAPTIVE: the default of hades.collapse (adaptive step) against the same references
+====================================================================================================
+Run(1470 x 2501 snapshots, t in [1, 5877], r in [0, 160], outcome: collapse)  steps: 51255, 20 s (fixed step: 1837733 steps, 712 s)
+paper / Julia notebooks      t_AH =   3439.26   r_AH =   40.28   t_EH(0) =   174.37   r_EH(end) =   52.64
+hades, adaptive run          t_AH =  3437.827   r_AH =  40.282   t_EH(0) =  174.382   r_EH(end) =  52.634   last slice  5877.000
+
+Event horizon, first order (Julia: EH_nlo1.h5)
+  t =    500   funnel edge  18.0 (ref  18.0)   status mismatches 0   max rel diff 6.9e-02 (r = 18: 0.3119, ref 0.2918)   differ by more than 1e-3 at r = 18   [122240 rays, 8.0 s]
+  t =   2000   funnel edge  44.0 (ref  44.0)   status mismatches 0   max rel diff 3.4e-04 (r = 160: 107.6129, ref 107.6499)   differ by more than 1e-3 at r = none   [103241 rays, 3.7 s]
+  -> 162 points: 0 status mismatches; 1 points differ by more than 1e-3 (max 6.9e-02), the others by at most 6.3e-04;  12 s
+
+Apparent horizon (Julia: AH_nlo1.h5)
+  t =    500   converged True   z_AH(0) = 44.639084   max rel diff 1.6e-05
+  t =   2000   converged True   z_AH(0) = 45.554990   max rel diff 3.1e-04
+  -> max rel diff 3.1e-04
+
+total 312 s

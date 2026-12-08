@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hades-holo"
+version = "0.1.0"
+description = "HAdES: Horizons in AdS from Evolving boundary Spacetimes. Misner-Sharp gravitational collapse of a conformal fluid and the causal structure of its holographic bulk dual"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+keywords = ["holography", "AdS/CFT", "fluid/gravity", "gravitational collapse", "black holes", "event horizon", "apparent horizon", "Misner-Sharp"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+dependencies = ["numpy>=1.22", "scipy>=1.10", "numba>=0.56", "h5py>=3"]
+
+[project.urls]
+Repository = "https://github.com/pasovi/hades"
+
+[project.optional-dependencies]
+plot = ["matplotlib>=3.5"]
+dev = ["pytest", "sympy>=1.11", "matplotlib>=3.5"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: runs a collapse simulation (about a minute)"]
