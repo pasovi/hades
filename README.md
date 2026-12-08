@@ -3,8 +3,8 @@
 # HAdES
 
 **Horizons in AdS from Evolving boundary Spacetimes.** Gravitational collapse of a conformal
-fluid in an expanding universe, and the causal structure of its holographic bulk dual: amplitude
-in, bulk horizons out.
+fluid in an expanding universe, and the causal structure of its holographic bulk dual constructed using the fluid-gravity correspondence.
+Given the boundary overdensity parameters, the numerical simulation and its dual bulk horizons are outputted.
 
 <p align="center">
   <img src="docs/horizons.gif" width="48%" alt="Event and apparent horizon of the bulk through the collapse">
@@ -12,24 +12,24 @@ in, bulk horizons out.
 </p>
 
 A black hole forms on the boundary of anti-de Sitter space. What does the horizon look like in
-the bulk? This package answers the question from start to finish:
+the bulk? This package can be used to model the procedure:
 
 ```
 perturbation amplitude ──► collapse on the boundary ──► bulk metric ──► event horizon, apparent horizon,
    (width, amplitude)        (Misner–Sharp, FLRW)       (fluid/gravity)   trapped surfaces, figures, movies
 ```
 
-1. **Boundary.** A spherical overdensity of a radiation fluid (p = ε/3) in a flat expanding
-   universe is evolved with the Misner–Sharp equations until a black hole forms, or until the
+1. **Boundary.** A spherical overdensity of an ideal radiation fluid (conformal equation of state: p = ε/3) in a flat expanding
+   universe is evolved with the Misner–Sharp equations until either a black hole forms from gravitational collapse or the
    perturbation disperses. A collapse takes about 20 seconds on a laptop.
-2. **Bulk.** The boundary solution is the data of a five-dimensional asymptotically AdS
+2. **Bulk.** The boundary evolution is the data of a five-dimensional asymptotically locally AdS
    geometry, built with the fluid/gravity correspondence at leading (`"LO"`) or first (`"NLO"`)
-   order in boundary gradients.
-3. **Causal structure.** The bulk event horizon is found by shooting null rays, the apparent
-   horizon and the trapped surfaces anchored on the boundary by relaxation.
+   order in boundary gradients. For a boundary fluid that obeys the ideal-fluid equations, the highest consistent bulk order is first order, "NLO".
+3. **Causal structure.** The bulk event horizon is found by shooting null rays, while the bulk apparent
+   horizon and trapped surfaces anchored on the boundary are found by relaxation.
 
-It is the Python counterpart of the code behind the paper *Gravitational collapse at the
-boundary* (in preparation), and reproduces its results (see [Validation](#validation)).
+This is the Python counterpart of the code behind the paper *Gravitational collapse at the
+boundary* (in preparation), and can be used to reproduce its results (see [Validation](#validation)).
 
 ## Install
 
