@@ -70,7 +70,7 @@ run  = hades.collapse(amp=1.0, rm=15)            # boundary: an overdensity 15 H
 bulk = hades.BulkGeometry(run, order="NLO")      # bulk metric g(t, r, z)
 
 b = bulk.boundary                             # the black hole on the boundary
-print(b.t_EH, b.t_AH, b.r_AH)                 # 174.4  3437.8  40.3
+print(b.t_EH, b.t_AH, b.r_AH)                 # 174.4  3437.1  40.3
 
 eh = hades.event_horizon(bulk, t=2000)           # z_EH(r) on the slice t = 2000 (10 s on 8 cores)
 ah = hades.apparent_horizon(bulk, t=2000)        # z_AH(r)
@@ -149,6 +149,9 @@ run = hades.collapse(amp=0.95, rm=15)            # a smaller amplitude: the blac
 run = hades.collapse(amp=1.0, rm=20)             # a wider perturbation: times and radii grow like rm²
 run = hades.collapse(amp=0.5, rm=15)             # too small: run.outcome == "no_collapse"
 run.save("run.h5"); run = hades.Run.load("run.h5")
+
+# close to the threshold of black-hole formation (amp = 0.85923 for rm = 15): 2 minutes
+run = hades.collapse(amp=0.8592346191406249, rm=15, domain=160, Nr=10000, shock=3.0, tmax=8e4, save_dt=10)
 ```
 
 `amp` is in units of the reference amplitude of the paper (the one for which the smallest value
@@ -181,7 +184,7 @@ outcome, t, r, z = hades.null_ray(bulk, t0=2000, r0=60, z0=100, rdot0=0.1)   # "
 
 | | |
 |---|---|
-| `collapse(amp, rm, ...)` → `Run` | Misner–Sharp evolution. `adaptive=True` (default) uses an adaptive time step; `adaptive=False` the fixed step of the paper (36 times more steps). `outer_bc="escriva"` imposes ∂ᵣp = 0 at the outer edge. |
+| `collapse(amp, rm, ...)` → `Run` | Misner–Sharp evolution, with no pressure gradient at the outer edge of the grid (∂ᵣp = 0, Escrivà [arXiv:1907.13065](https://arxiv.org/abs/1907.13065)). `adaptive=True` (default) uses an adaptive time step; `adaptive=False` the fixed step of the paper (36 times more steps). `shock=3.0` adds dissipation at steep fronts, for near-critical runs. |
 | `Run` | Snapshots `t`, `r`, `R`, `U`, `M`, `eps` and radial derivatives; `run.derived` (Γ, lapse A, B = R′/Γ, expansion, shear, acceleration); `run.outcome`; `save` / `load`; `Run.from_reference` reads the output of the Mathematica and Julia reference codes. |
 | `BoundaryHorizons(run)` | `t_AH`, `r_AH`, `t_EH`, `r_EH(t)`, `r_in(t)`, `r_out(t)`, `inside(t, r)`; also available as `bulk.boundary`. |
 | `BulkGeometry(run, order)` | `metric(t, r, z)`, `ricci_scalar`, `ricci_error`, `eps`, `temperature`, `z_planar`, `with_order("LO")`. |
@@ -210,7 +213,7 @@ Every function has a docstring: `help(hades.event_horizon)`.
   event horizon the bulk horizon is on the boundary itself (`status == "funnel"`, z = 0).
 * **The end of the run.** The data end when the boundary black hole collapses, so the horizons
   are those of the simulated region. The apparent horizon needs one slice only and can be
-  followed almost to the end (to t ≈ 5700 of 5877 in the reference run). The event horizon
+  followed almost to the end (to t ≈ 5700 of 5874 in the reference run). The event horizon
   needs the future: on slices close to the end, rays from just outside the true horizon run out
   of data before they reach the boundary, and the horizon found is too shallow (by 0.05 % at
   t = 5000, 0.5 % at 5200, 5 % at 5400 in the reference run, away from the black hole). Those
@@ -226,8 +229,13 @@ Every function has a docstring: `help(hades.event_horizon)`.
   expansion breaks down; `ricci_error` shows where.
 * **Scope.** Spherical symmetry, p = ε/3, flat FLRW background, the perturbation profile of the
   paper (δ ∝ r² e^{−r²/r_m²}). Other boundary solutions can be used by filling a `Run` with `R`,
-  `U`, `M`, `eps` on a `(t, r)` grid. Near-critical amplitudes need `outer_bc="escriva"` and a
-  larger `tmax`.
+  `U`, `M`, `eps` on a `(t, r)` grid.
+* **Close to the threshold.** The closer the amplitude is to the threshold, the later the black
+  hole forms and the more digits of `amp` matter: 0.8592346 and 0.8592346191406249 (the most
+  finely tuned run of the paper) form their horizons 8 time units apart, at t ≈ 32900. Such
+  runs need a larger grid (`domain`, with `Nr` in proportion), a later `tmax` and `shock=3.0`,
+  which damps the outgoing front that steepens late in the evolution and does nothing where the
+  solution is smooth.
 
 ## Validation
 
@@ -245,11 +253,17 @@ and the bulk results obtained from it with the original Julia code.
 | anchored trapped surfaces, t = 4000, 7 anchors | Julia | \|Δz\| ≤ 2 × 10⁻⁸ |
 | event horizon, first order, 13 slices × 81 radii | Julia | same funnel at every point; 1051 of 1053 points within 3 × 10⁻⁴ (search tolerance 10⁻⁴), 2 wall points within 1.2 % |
 | event horizon, leading order, 13 slices × 81 radii | Julia | same funnel at every point; 1030 of 1053 points within 10⁻³, 23 wall points differ by more |
-| adaptive step (default) | all of the above | horizon times within 4 × 10⁻⁴, bulk horizons within 6 × 10⁻⁴ away from the wall |
+| adaptive step | all of the above | horizon times within 4 × 10⁻⁴, bulk horizons within 6 × 10⁻⁴ away from the wall |
+| near-critical run of the paper (amp = 0.8592346191406249) | Julia | t_AH 32895 (32895), end of the run 34368.42 (34368.45), boundary t_EH 29543.52 (29543.49); bulk apparent horizon at t = 31500 within 5 × 10⁻⁹ for r < 100 |
 
-The time labels of a run are reproducible between implementations only to the accuracy quoted,
-because round-off seeds a numerical mode at the free outer edge of the grid that enters the
-normalisation of the lapse; `outer_bc="escriva"` suppresses it.
+The rows above the last one are for `outer_bc="free"`, which leaves the outermost grid point free
+as in the reference run of the paper. Round-off then seeds a numerical mode at the outer edge
+that enters the normalisation of the lapse, so that the time labels run ahead of the cosmic time
+of the far region (by 2 at t_AH, 12 at the end) and are reproducible between implementations
+only to the accuracy quoted. The package now sets the pressure gradient to zero at the outer
+edge by default, which removes the mode: the solution is the same at equal cosmic time (to
+10⁻⁶ or better for r < 100), with t_AH = 3437.1 instead of 3439.3 and the end of the run at
+5874 instead of 5886; t_EH and r_AH do not change.
 
 ## Layout
 

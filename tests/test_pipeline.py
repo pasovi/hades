@@ -1,5 +1,6 @@
-"""End-to-end checks on the reference collapse (adaptive step).  Numbers in brackets are those of
-the fixed-step run of the paper; the adaptive run differs from it by about 0.1 %."""
+"""End-to-end checks on the reference collapse (adaptive step, default outer boundary).  The
+numbers are those of the fixed-step run of the paper, whose time labels are later by up to 0.2 %
+(free outer point); the tolerances cover that."""
 import numpy as np
 import pytest
 

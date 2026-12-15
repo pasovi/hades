@@ -14,39 +14,52 @@ def reference_delta(rm=15.0, gamma_min=0.3, domain=80.0, Nr=5000):
     return solver.reference_amplitude(rm / solver.H0, gamma_min, Nr, domain)
 
 
+def _unit_amplitude(rm, gamma_min):
+    """A_0(rm), the unit of `amp`: always that of the standard grid (5000 intervals on 80 R_H0 for
+    rm = 15, in proportion to rm), so that `amp` means the same on any grid."""
+    return reference_delta(float(rm), gamma_min, 80.0 * float(rm) / 15.0, 5000)
+
+
 def largest_amplitude(rm=15.0, gamma_min=0.3, domain=None, Nr=5000):
     """Largest `amp` of `collapse` for the width rm: above it Gamma^2 < 0 somewhere on the initial
     slice, that is, the initial data already contain a trapped region."""
     domain = 80.0 * rm / 15.0 if domain is None else domain
     top = solver.reference_amplitude(rm / solver.H0, 1e-4, Nr, domain)
-    return top / reference_delta(float(rm), gamma_min, float(domain), int(Nr))
+    return top / _unit_amplitude(rm, gamma_min)
 
 
 def collapse(amp=1.0, rm=15.0, *, delta=None, gamma_min=0.3, domain=None, Nr=5000, adaptive=True,
-             outer_bc="free", tmax=None, save_dt=4.0, r_stride=2, verbose=False, **options):
+             outer_bc="escriva", tmax=None, save_dt=4.0, r_stride=2, verbose=False, **options):
     """Simulate the collapse of a spherical overdensity of radiation fluid in an FLRW universe.
 
     Parameters
     ----------
     amp : amplitude of the perturbation in units of A_0(rm), the amplitude at which the initial
-        data has min Gamma = `gamma_min`.  For rm = 15 the threshold of black-hole formation
-        is amp = 0.8592, and the largest amplitude with regular initial data is amp = 1.10
-        (`largest_amplitude`); beyond it a ValueError is raised.
+        data has min Gamma = `gamma_min` (on the standard grid, whatever `domain` and `Nr`).
+        For rm = 15 the threshold of black-hole formation is amp = 0.85923, and the largest
+        amplitude with regular initial data is amp = 1.10 (`largest_amplitude`); beyond it a
+        ValueError is raised.  Close to the threshold the run depends on the amplitude to many
+        digits and needs a larger grid, a later `tmax` and `shock` (see below and the README).
     rm : width of the perturbation in units of the initial Hubble radius R_H0.
     delta : peak relative density contrast; overrides `amp` when given.
     domain : outer radius of the grid in units of R_H0 (default: 80 for rm = 15, in proportion
         to rm for other widths);  Nr : number of grid intervals.
     adaptive : True (default) takes the step from the local light-crossing time and from the
         rate of change of the solution, about a hundred times fewer steps than the fixed step.
-        False uses the fixed step dr/10 and reproduces the reference run of the paper to
-        round-off.
-    outer_bc : "free" (as in the paper) or "escriva" (no pressure gradient at the outer edge,
-        which removes a slowly growing mode there; recommended for other rm or long runs).
+        False uses the fixed step dr/10 of the paper.
+    outer_bc : the condition at the outer edge of the grid.  The default, "escriva", sets the
+        pressure gradient to zero there (Escriva, arXiv:1907.13065), which keeps the edge on
+        the FLRW solution, so that t is the cosmic time of the far region.  "free" leaves the
+        outermost point free, as in the reference run of the paper, whose time labels run
+        ahead of cosmic time by up to 0.2 %; with `adaptive=False` it reproduces that run to
+        round-off.  It is kept only for that purpose.
     tmax : stop here if the lapse has not collapsed (default: 10^4 for rm = 15, in proportion
         to rm^2, the scaling of the collapse time, for other widths).
     save_dt, r_stride : snapshots are stored every `save_dt` in t on every `r_stride`-th point.
     options : passed to `hades.solver.evolve` (diss, dt_fac, control_tol, eta, kappa,
-        shock, shock_s0, diag_dt, save_lapse, stop_dispersed, max_wall, init).
+        shock, shock_s0, diag_dt, save_lapse, stop_dispersed, max_wall, init).  `shock=3.0`
+        adds dissipation where the solution develops steep fronts (none where it is smooth);
+        near-critical runs need it for the outgoing front that forms late in the evolution.
 
     Returns
     -------
@@ -60,7 +73,7 @@ def collapse(amp=1.0, rm=15.0, *, delta=None, gamma_min=0.3, domain=None, Nr=500
     domain = 80.0 * rm / 15.0 if domain is None else domain
     tmax = 1e4 * (rm / 15.0) ** 2 if tmax is None else tmax
     if delta is None:
-        delta = amp * reference_delta(float(rm), gamma_min, float(domain), int(Nr))
+        delta = amp * _unit_amplitude(rm, gamma_min)
     if not solver.min_gamma(delta, rm / solver.H0, Nr, domain) > 0:
         raise ValueError("the amplitude is too large: Gamma^2 < 0 on the initial slice (the initial data already contain a "
                          "trapped region); the largest amplitude for rm = %g is amp = %.4g" % (rm, largest_amplitude(rm, gamma_min, domain, Nr)))

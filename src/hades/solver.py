@@ -461,13 +461,18 @@ def diagnostics(t, r, R, e, U, M):
 #  driver
 # ---------------------------------------------------------------------------------------
 def evolve(delta, rm=30.0, NH=80.0, Nr=5000, diss=0.1, dt_fac=10.0, tmax=1e4, control_tol=1e-4,
-           adaptive=True, outer_bc="free", eta=0.02, kappa=0.2, shock=0.0, shock_s0=0.01,
+           adaptive=True, outer_bc="escriva", eta=0.02, kappa=0.2, shock=0.0, shock_s0=0.01,
            save_dt=4.0, diag_dt=1.0, r_stride=2, save_lapse=None, stop_dispersed=None,
            max_wall=math.inf, init=None, verbose=True, label=""):
     """Evolve the initial data of density contrast `delta` and return a dict with the stored
     snapshots (t, r, R, U, M, eps and the radial derivatives Rp, Up, epsp, all on every
     `r_stride`-th grid point), the diagnostics time series, the final state on the full grid
     and a summary.  See `hades.collapse` for the meaning of the options.
+
+    At the outermost grid point the radial derivative of the energy density is set to zero in
+    the Euler equation (no pressure gradient at the outer edge, as in Escriva, arXiv:1907.13065),
+    which keeps the edge on the FLRW solution.  `outer_bc="free"` leaves that point free, as in
+    the reference run of the paper; it is kept only to reproduce that run.
 
     The run stops when the lapse at the origin falls below `control_tol` (outcome "collapse":
     the boundary metric becomes null there), when t > tmax ("no_collapse"), when a value is

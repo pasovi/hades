@@ -10,11 +10,15 @@ r ∈ [0, 160], fixed step dt = 0.0032. It exists in three implementations:
 |---|---|---|
 | M | Mathematica notebook (the run used for the paper) | `15RH0/FIXED amp = 0.000843169/data.h5` |
 | J | Julia solver `MisnerSharp.jl` | `misner_sharp/runs/rm15_scan/amp_8.431691e-04.h5` |
-| P | this package, `collapse(amp=1, rm=15, adaptive=False)` | written by `validation/run_reference.py` (12 minutes) |
+| P | this package, `collapse(amp=1, rm=15, adaptive=False, outer_bc="free")` | written by `validation/run_reference.py` (12 minutes) |
 
 The bulk results of the paper (event horizons at leading and first order, apparent horizons,
 anchored surfaces, Ricci maps: `collapse_nlo/results_FIXED/*.h5`) were computed with the Julia
 code from the boundary data M.
+
+All three leave the outermost grid point free. Since 2026-12-14 the package sets the pressure
+gradient to zero there by default (section 6); sections 1 to 5 use `outer_bc="free"`, the
+setting of the paper.
 
 To repeat:
 
@@ -59,8 +63,8 @@ change of one unit in the last place of the initial data produces
 for t ≥ 5000 was not analysed further; close to the end it is of the size of the error of the
 cubic interpolation in time used to apply the shift.
 
-**Adaptive step** (the default of `collapse`): 51 255 steps instead of 1 837 733, 20 s instead
-of 12 minutes. Its last snapshot is at t = 5877.
+**Adaptive step** (`adaptive=True`, the default of `collapse`): 51 255 steps instead of
+1 837 733, 20 s instead of 12 minutes. Its last snapshot is at t = 5877.
 
 ## 2. Boundary horizons
 
@@ -183,8 +187,52 @@ point), apparent horizon within 3.1 × 10⁻⁴.
 | collapse, adaptive step | 20 s | — |
 | event horizon, one slice of 81 radii, first order | 4–9 s on 8 threads (10⁵ rays) | 16 s on 8 threads |
 
-## 6. Not covered
+## 6. Outer boundary condition (2026-12-14)
 
-Only this run was compared. The other amplitudes and widths of the paper, the near-critical
-runs, the surfaces of the droplet type and the Kretschmann-type test (R_AB R^AB) are not part of
-the package or were not compared.
+By default `collapse` now sets ∂ᵣε = 0 in the Euler equation at the outermost grid point (no
+pressure gradient at the outer edge, Escrivà arXiv:1907.13065). With the free point of the paper
+the energy density at the edge drifts below its FLRW value, and because the lapse is normalised
+there the time label runs ahead of the cosmic time τ of the far region:
+
+| t (label of M) | 1000 | 2000 | 3439 (t_AH) | 5000 | 5800 |
+|---|---:|---:|---:|---:|---:|
+| ε(r_max)/ε_FLRW − 1 in M | −4 × 10⁻⁴ | −2 × 10⁻³ | −7 × 10⁻³ | −1.6 × 10⁻² | −2.2 × 10⁻² |
+| t − τ in M | 0.04 | 0.36 | 2.07 | 7.0 | 11.5 |
+| ε(r_max)/ε_FLRW − 1, default | 2 × 10⁻⁵ | 1 × 10⁻⁴ | 3 × 10⁻⁴ | 1 × 10⁻⁴ | −4 × 10⁻⁴ |
+| t − τ, default | −0.002 | −0.02 | −0.10 | −0.22 | −0.21 |
+
+Here τ is obtained from dτ/dt = (ε(t, r_max)/ε_FLRW(τ))^{1/4}. In cosmic time the runs are the
+same solution: t_AH is at τ = 3437.19 in M, in the adaptive run with the free point and in the
+adaptive run with the default condition, and at equal τ the last two agree in ε and R to
+10⁻¹⁰–10⁻⁶ for r < 100, to 3 × 10⁻³ for r < 140 and to 10⁻² at the edge (bulk apparent horizon:
+the same figures).
+
+| adaptive step | t_AH | r_AH | t_EH(0) | r_EH(end) | end of the run |
+|---|---:|---:|---:|---:|---:|
+| free outer point | 3437.827 | 40.282 | 174.382 | 52.634 | 5878.40 |
+| default | 3437.093 | 40.282 | 174.370 | 52.635 | 5873.88 |
+
+## 7. Near-critical run (2026-12-14)
+
+The most finely tuned run of the paper, amp = 0.8592346191406249 (δ = 7.244800516643968 × 10⁻⁴),
+on r ∈ [0, 320] with 10 000 intervals, adaptive step, the default outer condition and
+`shock=3.0`, against the Julia run with the same settings
+(`misner_sharp/runs/rm15_crit/amp_7.244800516644e-04.h5` and the bulk results in
+`bulk_7.2448005e-04/`):
+
+| | this package | Julia |
+|---|---:|---:|
+| steps | 134 224 | 134 220 |
+| t_AH (diagnostics every unit of t) | 32895 | 32895 |
+| end of the run | 34368.418 | 34368.452 |
+| boundary t_EH(0) | 29543.52 | 29543.49 |
+| bulk apparent horizon, t = 31500 | within 5 × 10⁻⁹ for r < 100, 8 × 10⁻⁴ at the edge of the Julia grid (r = 160) | |
+| bulk event horizon, t = 31500, r = 0, 5, 10, 20, 40, 80 | 0, 0, 2.674, 73.410, 272.079, 327.353 | 0, 0, 2.653, 73.410, 272.079, 327.353 |
+
+The run takes 2 minutes. The point at r = 10 is on the wall of the funnel (section 3). With
+amp = 0.8592346 instead, 2 × 10⁻⁸ lower, the horizon forms at t_AH = 32903.
+
+## 8. Not covered
+
+The other amplitudes and widths of the paper, the surfaces of the droplet type and the
+Kretschmann-type test (R_AB R^AB) are not part of the package or were not compared.
