@@ -2,9 +2,9 @@
 
     python validation/run_reference.py OUT.h5 [--adaptive]
 
-With the fixed step and the free outer point (outer_bc="free", not the default of the package)
-this is the algorithm of the original Mathematica notebook, step for step
-(about 1.8 million steps, ten minutes); snapshots every unit of t on every second grid point.
+With the fixed step and the free outer point, the defaults of the package, this is the
+algorithm of the original Mathematica notebook, step for step (about 1.8 million steps, ten
+minutes); snapshots every unit of t on every second grid point.
 """
 import sys
 import time

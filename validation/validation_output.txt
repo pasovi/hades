@@ -175,7 +175,7 @@ Boundary-anchored surfaces at t = 4000 (Julia: funnel_family_t4000.h5)
   anchor 100.000   converged True   slope/B = 1.000000   points 5001 (ref 1934)   max |dz| = 2.5e-02 (interpolated)   (z up to 153.7)
 
 ====================================================================================================
-ADAPTIVE: the default of hades.collapse (adaptive step) against the same references
+ADAPTIVE: the adaptive step of hades.collapse (free outer point, as in the paper) against the same references
 ====================================================================================================
 Run(1470 x 2501 snapshots, t in [1, 5877], r in [0, 160], outcome: collapse)  steps: 51255, 20 s (fixed step: 1837733 steps, 712 s)
 paper / Julia notebooks      t_AH =   3439.26   r_AH =   40.28   t_EH(0) =   174.37   r_EH(end) =   52.64

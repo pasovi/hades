@@ -15,7 +15,7 @@ Parts
     boundary  boundary apparent and event horizon
     bulk      the bulk routines on the boundary data the Julia results were computed from
     pipeline  the bulk routines on the Python run (collapse and bulk both from this package)
-    adaptive  the adaptive-step run (the default of hades.collapse)
+    adaptive  the adaptive-step run (adaptive=True)
     controls  the points on the wall of the funnel: boundary horizon curve and search resolution
 """
 import argparse
@@ -286,7 +286,7 @@ if "pipeline" in parts:
 if "adaptive" in parts:
     head("ADAPTIVE: the adaptive step of hades.collapse (free outer point, as in the paper) against the same references")
     t0 = time.time()
-    ad = hades.collapse(amp=1.0, rm=15, outer_bc="free")
+    ad = hades.collapse(amp=1.0, rm=15, adaptive=True, outer_bc="free")
     print(ad, " steps: %d, %.0f s (fixed step: %d steps, %.0f s)" % (ad.summary["nsteps"], time.time() - t0, run.summary["nsteps"], run.summary["wall"]))
     print("%-28s t_AH = %9s   r_AH = %7s   t_EH(0) = %8s   r_EH(end) = %7s" % ("paper / Julia notebooks", "3439.26", "40.28", "174.37", "52.64"))
     boundary_table("hades, adaptive run", ad)

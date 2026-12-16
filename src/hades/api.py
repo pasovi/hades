@@ -28,8 +28,8 @@ def largest_amplitude(rm=15.0, gamma_min=0.3, domain=None, Nr=5000):
     return top / _unit_amplitude(rm, gamma_min)
 
 
-def collapse(amp=1.0, rm=15.0, *, delta=None, gamma_min=0.3, domain=None, Nr=5000, adaptive=True,
-             outer_bc="escriva", tmax=None, save_dt=4.0, r_stride=2, verbose=False, **options):
+def collapse(amp=1.0, rm=15.0, *, delta=None, gamma_min=0.3, domain=None, Nr=5000, adaptive=False,
+             outer_bc="free", tmax=None, save_dt=4.0, r_stride=2, verbose=False, **options):
     """Simulate the collapse of a spherical overdensity of radiation fluid in an FLRW universe.
 
     Parameters
@@ -39,20 +39,23 @@ def collapse(amp=1.0, rm=15.0, *, delta=None, gamma_min=0.3, domain=None, Nr=500
         For rm = 15 the threshold of black-hole formation is amp = 0.85923, and the largest
         amplitude with regular initial data is amp = 1.10 (`largest_amplitude`); beyond it a
         ValueError is raised.  Close to the threshold the run depends on the amplitude to many
-        digits and needs a larger grid, a later `tmax` and `shock` (see below and the README).
+        digits and needs a larger grid, a later `tmax`, `adaptive=True`, `outer_bc="escriva"`
+        and `shock` (see below and the README).
     rm : width of the perturbation in units of the initial Hubble radius R_H0.
     delta : peak relative density contrast; overrides `amp` when given.
     domain : outer radius of the grid in units of R_H0 (default: 80 for rm = 15, in proportion
         to rm for other widths);  Nr : number of grid intervals.
-    adaptive : True (default) takes the step from the local light-crossing time and from the
-        rate of change of the solution, about a hundred times fewer steps than the fixed step.
-        False uses the fixed step dr/10 of the paper.
-    outer_bc : the condition at the outer edge of the grid.  The default, "escriva", sets the
-        pressure gradient to zero there (Escriva, arXiv:1907.13065), which keeps the edge on
-        the FLRW solution, so that t is the cosmic time of the far region.  "free" leaves the
-        outermost point free, as in the reference run of the paper, whose time labels run
-        ahead of cosmic time by up to 0.2 %; with `adaptive=False` it reproduces that run to
-        round-off.  It is kept only for that purpose.
+    adaptive : False (default) uses the fixed step dr/10 of the paper.  True takes the step
+        from the local light-crossing time and from the rate of change of the solution, 36 times
+        fewer steps for the reference run.  The fixed step is too long for coarse grids (for
+        rm = 15, fewer than about 2000 intervals: the run ends at the first step with outcome
+        "nan"); use True there.
+    outer_bc : the condition at the outer edge of the grid.  The default, "free", leaves the
+        outermost point free, as in the paper; with the fixed step it reproduces the reference
+        run of the paper to round-off.  The time labels of that run are ahead of the cosmic
+        time of the far region by up to 0.2 %.  "escriva" sets the pressure gradient to zero
+        there (Escriva, arXiv:1907.13065), which keeps the edge on the FLRW solution, so that
+        t is the cosmic time of the far region.
     tmax : stop here if the lapse has not collapsed (default: 10^4 for rm = 15, in proportion
         to rm^2, the scaling of the collapse time, for other widths).
     save_dt, r_stride : snapshots are stored every `save_dt` in t on every `r_stride`-th point.

@@ -21,7 +21,8 @@ perturbation amplitude ──► collapse on the boundary ──► bulk metric 
 
 1. **Boundary.** A spherical overdensity of an ideal radiation fluid (conformal equation of state: p = ε/3) in a flat expanding
    universe is evolved with the Misner–Sharp equations until either a black hole forms from gravitational collapse or the
-   perturbation disperses. A collapse takes about 20 seconds on a laptop.
+   perturbation disperses. A collapse takes about 12 minutes on a laptop with the fixed time step
+   of the paper, and 20 seconds with `adaptive=True`.
 2. **Bulk.** The boundary evolution is the data of a five-dimensional asymptotically locally AdS
    geometry, built with the fluid/gravity correspondence at leading (`"LO"`) or first (`"NLO"`)
    order in boundary gradients. For a boundary fluid that obeys the ideal-fluid equations, the highest consistent bulk order is first order, "NLO".
@@ -53,7 +54,7 @@ Movies in `.mp4` and high-quality `.gif` need [ffmpeg](https://ffmpeg.org) on th
 it `.gif` still works. The numerical kernels are compiled by numba the first time each routine
 is called in a session, which takes a few seconds.
 
-To run the tests, from a copy of the repository (one minute):
+To run the tests, from a copy of the repository (three minutes):
 
 ```bash
 pip install pytest
@@ -66,11 +67,11 @@ pytest
 import numpy as np
 import hades
 
-run  = hades.collapse(amp=1.0, rm=15)            # boundary: an overdensity 15 Hubble radii wide (20 s)
+run  = hades.collapse(amp=1.0, rm=15)            # boundary: an overdensity 15 Hubble radii wide (12 min)
 bulk = hades.BulkGeometry(run, order="NLO")      # bulk metric g(t, r, z)
 
 b = bulk.boundary                             # the black hole on the boundary
-print(b.t_EH, b.t_AH, b.r_AH)                 # 174.4  3437.1  40.3
+print(b.t_EH, b.t_AH, b.r_AH)                 # 174.4  3438.5  40.3
 
 eh = hades.event_horizon(bulk, t=2000)           # z_EH(r) on the slice t = 2000 (10 s on 8 cores)
 ah = hades.apparent_horizon(bulk, t=2000)        # z_AH(r)
@@ -90,7 +91,7 @@ hole (black triangles; the black circle in 3D). The apparent horizon (dashed; gr
 inside the funnel. The 3D picture is the same curve revolved about the axis, with a wedge
 removed to look inside.
 
-[examples/quickstart.py](examples/quickstart.py) runs this chain and more in a few minutes.
+[examples/quickstart.py](examples/quickstart.py) runs this chain and more in a quarter of an hour.
 
 ## What you can do
 
@@ -108,7 +109,7 @@ hades.to_gif("horizons.mp4", width=640)
 ```
 
 A movie has one frame per slice: it is as smooth as the slices are many, and `fps` sets its
-speed. [examples/movie.py](examples/movie.py) makes the animations of this page (45 minutes) and
+speed. [examples/movie.py](examples/movie.py) makes the animations of this page (one hour) and
 keeps the slices, so that a movie can be drawn again with another speed or view in a few minutes.
 Without the wedge the 3D movie shows the funnel alone:
 
@@ -151,7 +152,8 @@ run = hades.collapse(amp=0.5, rm=15)             # too small: run.outcome == "no
 run.save("run.h5"); run = hades.Run.load("run.h5")
 
 # close to the threshold of black-hole formation (amp = 0.85923 for rm = 15): 2 minutes
-run = hades.collapse(amp=0.8592346191406249, rm=15, domain=160, Nr=10000, shock=3.0, tmax=8e4, save_dt=10)
+run = hades.collapse(amp=0.8592346191406249, rm=15, domain=160, Nr=10000, adaptive=True,
+                     outer_bc="escriva", shock=3.0, tmax=8e4, save_dt=10)
 ```
 
 `amp` is in units of the reference amplitude of the paper (the one for which the smallest value
@@ -159,7 +161,9 @@ of Γ on the initial slice is 0.3) and `rm` in initial Hubble radii. The perturb
 for `amp` between about 0.86 and 1.10 (`hades.largest_amplitude(rm)`: above it the initial data
 already contain a trapped region, and `collapse` raises an error) and disperses below. The grid
 and the length of the run follow `rm`. `run.outcome` is `"collapse"`, `"no_collapse"`, or
-`"trapped"` if a black hole was forming when the run reached `tmax`.
+`"trapped"` if a black hole was forming when the run reached `tmax`. With the fixed step the
+first three runs above take ten minutes or more each; `adaptive=True` takes the step from the
+solution and needs 36 times fewer steps for the reference collapse.
 
 ### Check the bulk metric
 
@@ -184,7 +188,7 @@ outcome, t, r, z = hades.null_ray(bulk, t0=2000, r0=60, z0=100, rdot0=0.1)   # "
 
 | | |
 |---|---|
-| `collapse(amp, rm, ...)` → `Run` | Misner–Sharp evolution, with no pressure gradient at the outer edge of the grid (∂ᵣp = 0, Escrivà [arXiv:1907.13065](https://arxiv.org/abs/1907.13065)). `adaptive=True` (default) uses an adaptive time step; `adaptive=False` the fixed step of the paper (36 times more steps). `shock=3.0` adds dissipation at steep fronts, for near-critical runs. |
+| `collapse(amp, rm, ...)` → `Run` | Misner–Sharp evolution with the fixed time step Δt = Δr/10 and the free outermost grid point of the paper. `adaptive=True` uses an adaptive time step (36 times fewer steps). `outer_bc="escriva"` sets the pressure gradient to zero at the outer edge of the grid (∂ᵣp = 0, Escrivà [arXiv:1907.13065](https://arxiv.org/abs/1907.13065)). `shock=3.0` adds dissipation at steep fronts, for near-critical runs. |
 | `Run` | Snapshots `t`, `r`, `R`, `U`, `M`, `eps` and radial derivatives; `run.derived` (Γ, lapse A, B = R′/Γ, expansion, shear, acceleration); `run.outcome`; `save` / `load`; `Run.from_reference` reads the output of the Mathematica and Julia reference codes. |
 | `BoundaryHorizons(run)` | `t_AH`, `r_AH`, `t_EH`, `r_EH(t)`, `r_in(t)`, `r_out(t)`, `inside(t, r)`; also available as `bulk.boundary`. |
 | `BulkGeometry(run, order)` | `metric(t, r, z)`, `ricci_scalar`, `ricci_error`, `eps`, `temperature`, `z_planar`, `with_order("LO")`. |
@@ -213,7 +217,7 @@ Every function has a docstring: `help(hades.event_horizon)`.
   event horizon the bulk horizon is on the boundary itself (`status == "funnel"`, z = 0).
 * **The end of the run.** The data end when the boundary black hole collapses, so the horizons
   are those of the simulated region. The apparent horizon needs one slice only and can be
-  followed almost to the end (to t ≈ 5700 of 5874 in the reference run). The event horizon
+  followed almost to the end (to t ≈ 5700 of 5882 in the reference run). The event horizon
   needs the future: on slices close to the end, rays from just outside the true horizon run out
   of data before they reach the boundary, and the horizon found is too shallow (by 0.05 % at
   t = 5000, 0.5 % at 5200, 5 % at 5400 in the reference run, away from the black hole). Those
@@ -233,9 +237,9 @@ Every function has a docstring: `help(hades.event_horizon)`.
 * **Close to the threshold.** The closer the amplitude is to the threshold, the later the black
   hole forms and the more digits of `amp` matter: 0.8592346 and 0.8592346191406249 (the most
   finely tuned run of the paper) form their horizons 8 time units apart, at t ≈ 32900. Such
-  runs need a larger grid (`domain`, with `Nr` in proportion), a later `tmax` and `shock=3.0`,
-  which damps the outgoing front that steepens late in the evolution and does nothing where the
-  solution is smooth.
+  runs need a larger grid (`domain`, with `Nr` in proportion), a later `tmax`, `adaptive=True`,
+  `outer_bc="escriva"` and `shock=3.0`. The last one damps the outgoing front that steepens late
+  in the evolution and does nothing where the solution is smooth.
 
 ## Validation
 
@@ -253,23 +257,23 @@ and the bulk results obtained from it with the original Julia code.
 | anchored trapped surfaces, t = 4000, 7 anchors | Julia | \|Δz\| ≤ 2 × 10⁻⁸ |
 | event horizon, first order, 13 slices × 81 radii | Julia | same funnel at every point; 1051 of 1053 points within 3 × 10⁻⁴ (search tolerance 10⁻⁴), 2 wall points within 1.2 % |
 | event horizon, leading order, 13 slices × 81 radii | Julia | same funnel at every point; 1030 of 1053 points within 10⁻³, 23 wall points differ by more |
-| adaptive step | all of the above | horizon times within 4 × 10⁻⁴, bulk horizons within 6 × 10⁻⁴ away from the wall |
-| near-critical run of the paper (amp = 0.8592346191406249) | Julia | t_AH 32895 (32895), end of the run 34368.42 (34368.45), boundary t_EH 29543.52 (29543.49); bulk apparent horizon at t = 31500 within 5 × 10⁻⁹ for r < 100 |
+| `adaptive=True` | all of the above | horizon times within 4 × 10⁻⁴, bulk horizons within 6 × 10⁻⁴ away from the wall |
+| near-critical run of the paper (amp = 0.8592346191406249, `adaptive=True`, `outer_bc="escriva"`, `shock=3.0`) | Julia | t_AH 32895 (32895), end of the run 34368.42 (34368.45), boundary t_EH 29543.52 (29543.49); bulk apparent horizon at t = 31500 within 5 × 10⁻⁹ for r < 100 |
 
-The rows above the last one are for `outer_bc="free"`, which leaves the outermost grid point free
-as in the reference run of the paper. Round-off then seeds a numerical mode at the outer edge
-that enters the normalisation of the lapse, so that the time labels run ahead of the cosmic time
-of the far region (by 2 at t_AH, 12 at the end) and are reproducible between implementations
-only to the accuracy quoted. The package now sets the pressure gradient to zero at the outer
-edge by default, which removes the mode: the solution is the same at equal cosmic time (to
-10⁻⁶ or better for r < 100), with t_AH = 3437.1 instead of 3439.3 and the end of the run at
+The rows above the last one are for the default outer condition, which leaves the outermost grid
+point free as in the reference run of the paper. Round-off then seeds a numerical mode at the
+outer edge that enters the normalisation of the lapse, so that the time labels run ahead of the
+cosmic time of the far region (by 2 at t_AH, 12 at the end) and are reproducible between
+implementations only to the accuracy quoted. `outer_bc="escriva"` sets the pressure gradient to
+zero at the outer edge, which removes the mode: the solution is the same at equal cosmic time
+(to 10⁻⁶ or better for r < 100), with t_AH = 3437.1 instead of 3439.3 and the end of the run at
 5874 instead of 5886; t_EH and r_AH do not change.
 
 ## Layout
 
 | module | content |
 |---|---|
-| `solver.py`, `api.py`, `run.py` | Misner–Sharp equations (fourth-order finite differences, RK4, adaptive step), `collapse`, the `Run` container |
+| `solver.py`, `api.py`, `run.py` | Misner–Sharp equations (fourth-order finite differences, RK4, fixed or adaptive step), `collapse`, the `Run` container |
 | `boundary.py` | derived fields, boundary horizons |
 | `bulk.py`, `_generated.py` | bulk metric, Ricci scalar |
 | `geodesics.py` | compiled null geodesics |

@@ -3,7 +3,7 @@
     python docs/make_figures.py
 
 Writes slice_t2000.png, slice3d_t2000.png, anchored_t4000.png, boundary.png and orders.png next
-to this file (two minutes).  The animations of the README are made by examples/movie.py.
+to this file (a quarter of an hour).  The animations of the README are made by examples/movie.py.
 """
 from pathlib import Path
 

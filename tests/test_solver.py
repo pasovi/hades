@@ -53,7 +53,8 @@ def test_fixed_step_reproduces_reference_run():
     leaves the outermost grid point free.  The two codes agree to round-off, which the outermost
     grid points amplify to about 1e-9 by t = 12."""
     ref = np.load(DATA)
-    run = hades.collapse(amp=1.0, rm=15, adaptive=False, outer_bc="free", tmax=12.0, save_dt=1.0, r_stride=20)
+    run = hades.collapse(amp=1.0, rm=15, tmax=12.0, save_dt=1.0, r_stride=20)
+    assert run.params["adaptive"] is False and run.params["outer_bc"] == "free"   # the defaults
     for k, t in enumerate(ref["t"]):
         j = int(np.argmin(np.abs(run.t - t)))
         assert run.t[j] == pytest.approx(t, abs=1e-9)
@@ -71,7 +72,7 @@ def test_adaptive_agrees_with_fixed_step():
 
 
 def test_save_and_load(tmp_path):
-    run = hades.collapse(amp=1.0, tmax=5.0, Nr=500, save_dt=1.0)
+    run = hades.collapse(amp=1.0, tmax=5.0, Nr=500, save_dt=1.0, adaptive=True)
     back = hades.Run.load(run.save(tmp_path / "run.h5"))
     assert np.array_equal(run.eps, back.eps) and np.array_equal(run.Rp, back.Rp)
     assert back.outcome == run.outcome and back.params["rm_hubble"] == 15.0
@@ -83,28 +84,30 @@ def test_amplitude_range_and_scaling_with_width():
     assert 1.05 < top < 1.15 and abs(hades.largest_amplitude(30.0) / top - 1) < 1e-3     # the same for every width
     with pytest.raises(ValueError, match="too large"):
         hades.collapse(amp=1.2)
-    wide = hades.collapse(amp=1.0, rm=30.0, Nr=500, tmax=60.0, save_dt=20.0)             # twice the width: twice the grid
+    wide = hades.collapse(amp=1.0, rm=30.0, Nr=500, tmax=60.0, save_dt=20.0, adaptive=True)   # twice the width: twice the grid
     assert wide.r[-1] == 320.0 and wide.outcome == "no_collapse" and wide.t[-1] <= 60.0
 
 
 def test_outer_boundary_condition():
     kw = dict(amp=1.0, rm=15, domain=20.0, Nr=500, tmax=6.0, save_dt=1.0, r_stride=1)   # the edge cuts the perturbation
-    run = hades.collapse(**kw)
-    assert run.params["outer_bc"] == "escriva"                    # no pressure gradient at the outer edge
-    free = hades.collapse(outer_bc="free", **kw)
-    assert free.params["outer_bc"] == "free" and np.abs(free.U[-1, 1:] / run.U[-1, 1:] - 1).max() > 1e-6
+    free = hades.collapse(**kw)
+    assert free.params["outer_bc"] == "free"                      # the outermost point is left free
+    run = hades.collapse(outer_bc="escriva", **kw)                # no pressure gradient at the outer edge
+    assert run.params["outer_bc"] == "escriva" and np.abs(free.U[-1, 1:] / run.U[-1, 1:] - 1).max() > 1e-6
     with pytest.raises(ValueError, match="outer_bc"):
         hades.collapse(outer_bc="reflecting", **kw)
     # the unit of amp does not depend on the grid
-    fine = hades.collapse(amp=0.9, rm=15, Nr=2000, domain=160.0, tmax=2.0)
+    fine = hades.collapse(amp=0.9, rm=15, Nr=2000, domain=160.0, tmax=2.0, adaptive=True)
     assert fine.summary["delta"] == pytest.approx(0.9 * hades.reference_delta(15), rel=1e-15)
 
 
 @pytest.mark.slow
 def test_near_critical_collapse():
     """The most finely tuned run of the paper, 5e-6 above the threshold in relative amplitude: twice
-    the domain, shock dissipation, two minutes.  Julia reference: t_AH = 32895, end at 34368.45."""
-    run = hades.collapse(amp=0.8592346191406249, rm=15, domain=160, Nr=10000, shock=3.0, tmax=8e4, save_dt=10.0)
+    the domain, adaptive step, no pressure gradient at the outer edge, shock dissipation, two minutes.
+    Julia reference: t_AH = 32895, end at 34368.45."""
+    run = hades.collapse(amp=0.8592346191406249, rm=15, domain=160, Nr=10000, adaptive=True, outer_bc="escriva",
+                         shock=3.0, tmax=8e4, save_dt=10.0)
     assert run.summary["delta"] == 0.0007244800516643968
     assert run.outcome == "collapse" and run.summary["t_end"] == pytest.approx(34368.45, rel=1e-4)
     b = hades.BoundaryHorizons(run)

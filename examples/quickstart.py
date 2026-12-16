@@ -2,7 +2,8 @@
 
     python examples/quickstart.py [output folder]
 
-Takes a few minutes on a laptop (the first call compiles the numerical kernels).
+Takes a quarter of an hour on a laptop, of which twelve minutes are the collapse (the first call
+compiles the numerical kernels).
 """
 import sys
 import time

@@ -13,8 +13,8 @@ The horizons are saved in the output folder and read back by a later run, so tha
 can be drawn again (other speed, size, view, format) without repeating the search, and other
 times only cost the new slices.
 
-About 10 s per slice and 2 s per 3D frame on a laptop: 45 minutes with the default 177 frames,
-10 minutes when the slices are read back.
+Twelve minutes for the collapse, then about 10 s per slice and 2 s per 3D frame on a laptop: one
+hour with the default 177 frames, 20 minutes when the slices are read back.
 """
 import sys
 import time

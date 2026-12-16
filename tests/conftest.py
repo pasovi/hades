@@ -18,8 +18,9 @@ def flrw_bulk():
 
 @pytest.fixture(scope="session")
 def collapse_run():
-    """The reference collapse (r_m = 15, amplitude A_0) with the adaptive step: about 20 s."""
-    return hades.collapse(amp=1.0, rm=15)
+    """The reference collapse (r_m = 15, amplitude A_0) with the adaptive step and no pressure
+    gradient at the outer edge: about 20 s."""
+    return hades.collapse(amp=1.0, rm=15, adaptive=True, outer_bc="escriva")
 
 
 @pytest.fixture(scope="session")

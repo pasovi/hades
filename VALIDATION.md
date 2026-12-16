@@ -10,15 +10,14 @@ r ∈ [0, 160], fixed step dt = 0.0032. It exists in three implementations:
 |---|---|---|
 | M | Mathematica notebook (the run used for the paper) | `15RH0/FIXED amp = 0.000843169/data.h5` |
 | J | Julia solver `MisnerSharp.jl` | `misner_sharp/runs/rm15_scan/amp_8.431691e-04.h5` |
-| P | this package, `collapse(amp=1, rm=15, adaptive=False, outer_bc="free")` | written by `validation/run_reference.py` (12 minutes) |
+| P | this package, `collapse(amp=1, rm=15)` | written by `validation/run_reference.py` (12 minutes) |
 
 The bulk results of the paper (event horizons at leading and first order, apparent horizons,
 anchored surfaces, Ricci maps: `collapse_nlo/results_FIXED/*.h5`) were computed with the Julia
 code from the boundary data M.
 
-All three leave the outermost grid point free. Since 2026-12-14 the package sets the pressure
-gradient to zero there by default (section 6); sections 1 to 5 use `outer_bc="free"`, the
-setting of the paper.
+All three use the fixed step and leave the outermost grid point free, which are the defaults of
+the package. Section 6 compares with `outer_bc="escriva"`.
 
 To repeat:
 
@@ -63,7 +62,7 @@ change of one unit in the last place of the initial data produces
 for t ≥ 5000 was not analysed further; close to the end it is of the size of the error of the
 cubic interpolation in time used to apply the shift.
 
-**Adaptive step** (`adaptive=True`, the default of `collapse`): 51 255 steps instead of
+**Adaptive step** (`adaptive=True`): 51 255 steps instead of
 1 837 733, 20 s instead of 12 minutes. Its last snapshot is at t = 5877.
 
 ## 2. Boundary horizons
@@ -189,33 +188,33 @@ point), apparent horizon within 3.1 × 10⁻⁴.
 
 ## 6. Outer boundary condition (2026-12-14)
 
-By default `collapse` now sets ∂ᵣε = 0 in the Euler equation at the outermost grid point (no
-pressure gradient at the outer edge, Escrivà arXiv:1907.13065). With the free point of the paper
-the energy density at the edge drifts below its FLRW value, and because the lapse is normalised
+With `outer_bc="escriva"`, `collapse` sets ∂ᵣε = 0 in the Euler equation at the outermost grid
+point (no pressure gradient at the outer edge, Escrivà arXiv:1907.13065). With the free point of
+the paper the energy density at the edge drifts below its FLRW value, and because the lapse is normalised
 there the time label runs ahead of the cosmic time τ of the far region:
 
 | t (label of M) | 1000 | 2000 | 3439 (t_AH) | 5000 | 5800 |
 |---|---:|---:|---:|---:|---:|
 | ε(r_max)/ε_FLRW − 1 in M | −4 × 10⁻⁴ | −2 × 10⁻³ | −7 × 10⁻³ | −1.6 × 10⁻² | −2.2 × 10⁻² |
 | t − τ in M | 0.04 | 0.36 | 2.07 | 7.0 | 11.5 |
-| ε(r_max)/ε_FLRW − 1, default | 2 × 10⁻⁵ | 1 × 10⁻⁴ | 3 × 10⁻⁴ | 1 × 10⁻⁴ | −4 × 10⁻⁴ |
-| t − τ, default | −0.002 | −0.02 | −0.10 | −0.22 | −0.21 |
+| ε(r_max)/ε_FLRW − 1, `escriva` | 2 × 10⁻⁵ | 1 × 10⁻⁴ | 3 × 10⁻⁴ | 1 × 10⁻⁴ | −4 × 10⁻⁴ |
+| t − τ, `escriva` | −0.002 | −0.02 | −0.10 | −0.22 | −0.21 |
 
 Here τ is obtained from dτ/dt = (ε(t, r_max)/ε_FLRW(τ))^{1/4}. In cosmic time the runs are the
 same solution: t_AH is at τ = 3437.19 in M, in the adaptive run with the free point and in the
-adaptive run with the default condition, and at equal τ the last two agree in ε and R to
+adaptive run with `outer_bc="escriva"`, and at equal τ the last two agree in ε and R to
 10⁻¹⁰–10⁻⁶ for r < 100, to 3 × 10⁻³ for r < 140 and to 10⁻² at the edge (bulk apparent horizon:
 the same figures).
 
 | adaptive step | t_AH | r_AH | t_EH(0) | r_EH(end) | end of the run |
 |---|---:|---:|---:|---:|---:|
 | free outer point | 3437.827 | 40.282 | 174.382 | 52.634 | 5878.40 |
-| default | 3437.093 | 40.282 | 174.370 | 52.635 | 5873.88 |
+| `outer_bc="escriva"` | 3437.093 | 40.282 | 174.370 | 52.635 | 5873.88 |
 
 ## 7. Near-critical run (2026-12-14)
 
 The most finely tuned run of the paper, amp = 0.8592346191406249 (δ = 7.244800516643968 × 10⁻⁴),
-on r ∈ [0, 320] with 10 000 intervals, adaptive step, the default outer condition and
+on r ∈ [0, 320] with 10 000 intervals, adaptive step, `outer_bc="escriva"` and
 `shock=3.0`, against the Julia run with the same settings
 (`misner_sharp/runs/rm15_crit/amp_7.244800516644e-04.h5` and the bulk results in
 `bulk_7.2448005e-04/`):

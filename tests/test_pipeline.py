@@ -1,6 +1,6 @@
-"""End-to-end checks on the reference collapse (adaptive step, default outer boundary).  The
-numbers are those of the fixed-step run of the paper, whose time labels are later by up to 0.2 %
-(free outer point); the tolerances cover that."""
+"""End-to-end checks on the reference collapse (adaptive step, no pressure gradient at the outer
+edge).  The numbers are those of the fixed-step run of the paper, whose time labels are later by
+up to 0.2 % (free outer point); the tolerances cover that."""
 import numpy as np
 import pytest
 
