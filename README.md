@@ -151,6 +151,38 @@ below. Runs close to the threshold need the larger grid and the three options of
 example: the adaptive time step, a vanishing pressure gradient at the outer edge of the grid
 ([arXiv:1907.13065](https://arxiv.org/abs/1907.13065)) and an artificial viscosity at steep fronts.
 
+## Functions
+
+| Function | Returns |
+|---|---|
+| `collapse(amp, rm, ...)` | a `Run`: the boundary evolution, with `run.outcome` equal to `"collapse"`, `"no_collapse"` or `"trapped"` (a black hole was forming at `tmax`) |
+| `Run` | snapshots `t`, `r`, `R`, `U`, `M`, `eps`; `run.derived` (Γ, A, B, expansion, shear, `sigma_tilde`, `theta_tilde`); `save`, `load` |
+| `BulkGeometry(run, order)` | the bulk metric: `metric(t, r, z)`, `ricci_error`, `temperature`, `with_order("LO")`, and the boundary horizons as `bulk.boundary` |
+| `BoundaryHorizons(run)` | `t_EH`, `t_AH`, `r_AH`, `r_EH(t)`, `r_in(t)`, `r_out(t)`, `inside(t, r)` |
+| `event_horizon(bulk, t, r=None)` | a `Horizon`, z_EH(r) on the slice t; a list for a sequence of times |
+| `apparent_horizon(bulk, t, dr=0.1)` | a `Horizon`, the marginally outer trapped surface that closes at r = 0 |
+| `anchored_horizon(bulk, t, r_anchor)` | a `Horizon`, the marginally trapped surface anchored on the boundary at `r_anchor` |
+| `null_ray(bulk, t0, r0, z0, rdot0)` | the outcome and the trajectory of one null geodesic |
+| `plot_slice`, `plot_slice_3d`, `plot_boundary` | figures of a bulk slice and of the boundary |
+| `movie`, `movie_3d`, `to_gif` | animations, one frame per slice |
+| `save_horizons`, `load_horizons` | files of horizons |
+
+A `Horizon` has `r`, `z`, `t`, `kind` and `status`, and can be called: `eh(100.0)`.
+
+## Parameters of `collapse`
+
+| Parameter | Description | Default |
+|---|---|---|
+| `amp` | amplitude, in units of the reference amplitude (the one with Γ_min = 0.3 on the initial slice) | 1.0 |
+| `rm` | width of the perturbation, in initial Hubble radii | 15 |
+| `domain` | outer radius of the grid, in initial Hubble radii | 80 (× `rm`/15) |
+| `Nr` | number of grid intervals | 5000 |
+| `tmax` | end of the run if the perturbation has not collapsed | 10⁴ (× (`rm`/15)²) |
+| `save_dt`, `r_stride` | a snapshot every `save_dt` in t, on every `r_stride`-th grid point | 4.0, 2 |
+| `adaptive` | `False`: fixed time step Δt = Δr/10. `True`: adaptive time step, needed on coarse grids | `False` |
+| `outer_bc` | `"free"`: the outermost grid point is evolved. `"escriva"`: vanishing pressure gradient there | `"free"` |
+| `shock` | strength of the artificial viscosity at steep fronts (3.0 in the near-critical run) | 0.0 |
+
 ## Units and conventions
 
 - Lengths and times are in units of ℓ_sp. The initial Hubble radius is 2, so `rm=15` is a width

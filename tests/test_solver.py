@@ -49,9 +49,9 @@ def test_unperturbed_universe_stays_flrw(adaptive):
 
 
 def test_fixed_step_reproduces_reference_run():
-    """First snapshots of the reference run of the paper (original Mathematica output), which
-    leaves the outermost grid point free.  The two codes agree to round-off, which the outermost
-    grid points amplify to about 1e-9 by t = 12."""
+    """First snapshots of the reference run of the paper from an independent implementation of the
+    same algorithm.  The two codes agree to round-off, which the outermost grid points amplify
+    to about 1e-9 by t = 12."""
     ref = np.load(DATA)
     run = hades.collapse(amp=1.0, rm=15, tmax=12.0, save_dt=1.0, r_stride=20)
     assert run.params["adaptive"] is False and run.params["outer_bc"] == "free"   # the defaults

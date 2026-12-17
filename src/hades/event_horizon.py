@@ -18,7 +18,7 @@ the search depended on such rays are labelled "data_end".
 
 On the wall of the funnel the slot of escaping directions closes as the horizon is approached,
 so the depth found there depends on the resolution of the search (dir_tol, n_sub); the value
-is a lower bound.  See VALIDATION.md.
+is a lower bound.
 """
 import os
 from concurrent.futures import ThreadPoolExecutor

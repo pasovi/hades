@@ -92,16 +92,11 @@ class Run:
 
     @classmethod
     def from_reference(cls, path, t_stride=1, r_stride=1):
-        """Read the raw output of the reference solvers: the Mathematica export (one compound
-        dataset `Dataset1` with ER, EU, EM, Eeps, Et, xgrid) or the files written by the Julia
-        `MisnerSharp.jl` (the same arrays as plain datasets).  Radial derivatives are not
-        stored there; they are recomputed on the stored grid."""
+        """Read the files written by the Julia solver `MisnerSharp.jl` (datasets ER, EU, EM, Eeps,
+        Et, xgrid).  Radial derivatives are not stored there; they are recomputed on the stored
+        grid."""
         with h5py.File(path, "r") as f:
-            if "Dataset1" in f:
-                rec = f["Dataset1"][()]
-                get = lambda k: np.asarray(rec[k])
-            else:
-                get = lambda k: f[k][()]
+            get = lambda k: f[k][()]
             t = get("Et")[::t_stride]; r = get("xgrid")[::r_stride]
             a = {k: np.ascontiguousarray(get(src)[::t_stride, ::r_stride]) for k, src in zip(FIELDS, ("ER", "EU", "EM", "Eeps"))}
             summary = {}

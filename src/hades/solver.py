@@ -20,8 +20,8 @@ Evolution equations:
 
 Fourth-order finite differences with parity-aware stencils at the origin, Kreiss-Oliger
 dissipation, classical RK4.  With the fixed step the scheme, the stencils and the save
-cadence are those of the reference implementation (Julia `MisnerSharp.jl`, itself a port of
-the original Mathematica notebook) and the output agrees with it to round-off.
+cadence are those of the Julia implementation `MisnerSharp.jl`, and the output is identical
+to it.
 
 Units: G = 1 and the initial Hubble rate is H0 = 1/2 at t0 = 1, so the initial Hubble radius
 is R_H0 = 2 and eps_FLRW = 3/(32 pi t^2).

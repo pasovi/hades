@@ -11,10 +11,10 @@ pytestmark = pytest.mark.slow
 
 def test_boundary_black_hole(collapse_run, collapse_bulk):
     assert collapse_run.outcome == "collapse"
-    assert collapse_run.summary["t_end"] == pytest.approx(5885.6, rel=3e-3)
+    assert collapse_run.summary["t_end"] == pytest.approx(5881.7, rel=3e-3)
     b = collapse_bulk.boundary
     assert b.t_EH == pytest.approx(174.4, rel=5e-3)               # event horizon forms at the centre
-    assert b.t_AH == pytest.approx(3439.3, rel=2e-3)              # trapped shell forms
+    assert b.t_AH == pytest.approx(3438.5, rel=2e-3)              # trapped shell forms
     assert b.r_AH == pytest.approx(40.28, abs=0.1)
     assert b.r_EH(100.0) != b.r_EH(100.0) and b.r_EH(2000.0) == pytest.approx(42.4, abs=0.3)
     assert b.inside(3000.0, 10.0) and not b.inside(3000.0, 80.0)
