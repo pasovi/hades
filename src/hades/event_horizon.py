@@ -81,8 +81,10 @@ def escapes(bulk, t0, r0, z0, restricted=True, v_scale=3.0, n_scan=61, n_refine=
     return False, n, late
 
 
-def horizon_z(bulk, t0, r0, restricted=True, z_lo=0.02, z_hi=None, rel_tol=1e-4, z_deep=500.0, **kw):
-    """z_EH(t0, r0) by bisection in the starting depth.  Returns (z, status, rays) with status
+def horizon_z(bulk, t0, r0, restricted=True, z_lo=None, z_hi=None, rel_tol=1e-4, z_deep=500.0, **kw):
+    """z_EH(t0, r0) by bisection in the starting depth, between z_lo (default: twice the depth z_cut
+    at which a ray is taken to have reached the boundary, 2e-6) and z_hi (default: 2.5 eps^(-1/4),
+    increased until nothing escapes).  Returns (z, status, rays) with status
 
     "ok"        the horizon is at z;
     "data_end"  as "ok", but the last point found to be trapped (within rel_tol of z) had rays that
@@ -91,6 +93,8 @@ def horizon_z(bulk, t0, r0, restricted=True, z_lo=0.02, z_hi=None, rel_tol=1e-4,
                 approaches the end of the data;
     "funnel"    nothing escapes even from z_lo: the horizon is on the boundary, z = 0;
     "noEH"      everything escapes down to z_deep, z = inf."""
+    if z_lo is None:
+        z_lo = 2.0 * kw.get("z_cut", 1e-6)
     if z_hi is None:
         z_hi = 2.5 * float(bulk.eps(t0, r0)) ** -0.25
     n = 0
@@ -153,7 +157,7 @@ def event_horizon(bulk, t, r=None, restricted=True, workers=None, refine=None, d
         until it is `dr_min`.  Default: True for the default radii, False if `r` is given, so
         that a scan on given radii returns exactly those radii.
     dr_min : smallest spacing of the refinement (0.25)
-    kw : rel_tol (1e-4), z_lo (0.02), dir_tol (1e-4), n_scan (61), z_cut (1e-6), z_deep (500), ...
+    kw : rel_tol (1e-4), z_lo (2 z_cut), dir_tol (1e-4), n_scan (61), z_cut (1e-6), z_deep (500), ...
 
     Returns
     -------
