@@ -26,6 +26,13 @@ def test_scalars_and_parity(flrw_bulk):
     assert flrw_bulk.temperature(t, r) == pytest.approx(exact["eps"] ** 0.25 / np.pi, rel=1e-7)
 
 
+def test_boundary_diagnostics_in_flrw(flrw_bulk):
+    run = flrw_bulk.run; d = run.derived; t = run.t[:, None]
+    assert np.allclose(d["kretschmann"] * t ** 4, 1.5, rtol=1e-10)               # K = 3/(2 t^4)
+    assert np.allclose(d["theta_tilde"], 150 / t / run.eps ** 0.25, rtol=1e-8)   # theta = 3H = 3/(2t)
+    assert max(d["sigma_tilde"].max(), d["a_tilde"].max()) < 1e-8                # no shear, no acceleration
+
+
 def test_first_order_metric_solves_einstein_in_flrw(flrw_bulk):
     r = np.array([10.0, 60.0, 120.0])[:, None]; z = np.array([5.0, 40.0, 150.0])[None, :]
     t = 1000.0

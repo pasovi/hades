@@ -19,6 +19,12 @@ def test_boundary_black_hole(collapse_run, collapse_bulk):
     assert b.r_EH(100.0) != b.r_EH(100.0) and b.r_EH(2000.0) == pytest.approx(42.4, abs=0.3)
     assert b.inside(3000.0, 10.0) and not b.inside(3000.0, 80.0)
     assert collapse_run.derived["sigma_tilde"][collapse_run.t < 3000][:, collapse_run.r > 60].max() < 10
+    d, t, r = collapse_run.derived, collapse_run.t, collapse_run.r
+    assert np.allclose(d["kretschmann"][:3, -1] * t[:3] ** 4, 1.5, rtol=1e-3)       # the unperturbed universe at the outer edge
+    i = np.argmin(np.abs(t - 174.0))                                               # curvature when the event horizon forms
+    assert d["kretschmann"][i].max() == pytest.approx(3.0e-9, rel=0.05) and r[d["kretschmann"][i].argmax()] == pytest.approx(25.5, abs=0.5)
+    i = np.argmin(np.abs(t - 2530.0))                                              # where the acceleration outside the horizon is largest
+    assert d["a_tilde"][i, r >= b.r_EH(t[i])].max() == pytest.approx(2.20, abs=0.03)
 
 
 def test_einstein_equations(collapse_bulk):
@@ -149,5 +155,12 @@ def test_figures_and_movie(collapse_run, collapse_bulk, tmp_path):
     r, z = hades.plotting.both_sides(np.array([0.0, 1.0, 2.0]), np.array([5.0, 6.0, 7.0]))
     assert list(r) == [-2, -1, 0, 1, 2] and list(z) == [7, 6, 5, 6, 7]              # closed curve: joined through r = 0
     hades.plot_boundary(collapse_run)
+    for quantity in ("kretschmann", "sigma_tilde", "theta_tilde", "a_tilde"):       # the boundary checks of the paper
+        ax = hades.plot_boundary(collapse_run, quantity=quantity, rmax=100)
+        assert ax.get_xlim() == (0, 100) and ax.get_ylim() == (0, collapse_run.t[-1]) and len(ax.lines) == 3
+        assert ax.collections[0].cmap(2.0)[:3] == (1.0, 1.0, 1.0)                   # white above the colour range
+    assert hades.plot_boundary(collapse_run, quantity="sigma_tilde", vmax=25).collections[0].norm.vmax == 25
+    with pytest.raises(ValueError):
+        hades.plot_boundary(collapse_run, quantity="shear")
     out = hades.movie(tmp_path / "m.gif", collapse_bulk, eh, ah)
     assert out.stat().st_size > 1000

@@ -109,10 +109,27 @@ b = bulk.boundary
 b.t_EH, b.t_AH, b.r_AH          # when the event horizon and the first trapped sphere form, and where
 b.r_EH(2000.0)                  # radius of the event horizon at a time
 b.r_in(4000.0), b.r_out(4000.0) # the two marginally trapped spheres
-hades.plot_boundary(run, rmax=100)
 ```
 
-<p align="center"><img src="docs/boundary.png" width="45%" alt="Boundary spacetime diagram"></p>
+### Curvature and gradients on the boundary
+
+```python
+hades.plot_boundary(run, quantity="kretschmann", rmax=100)   # curvature of the boundary metric, in units of ℓ_sp⁻⁴
+hades.plot_boundary(run, quantity="sigma_tilde", rmax=100)   # shear of the fluid in units of the temperature, in per cent
+```
+
+<p align="center">
+  <img src="docs/boundary_kretschmann.png" width="45%" alt="Kretschmann scalar of the boundary metric">
+  <img src="docs/boundary_sigma.png" width="45%" alt="Shear of the fluid in units of the temperature">
+</p>
+
+These are the checks of the paper on the boundary solution: the curvature has to be small in
+units of the cutoff length ℓ_sp, and the gradients of the fluid small in units of its
+temperature. `quantity` can also be `"theta_tilde"` (expansion) or `"a_tilde"` (acceleration);
+`vmax` (and `vmin` for the curvature) change the colour range. The solid curve is the event
+horizon, the dashed one the apparent horizon and the dotted one the inner marginally trapped
+surface; white is above the colour range. The same fields are in `run.derived` as arrays
+over `(t, r)`.
 
 ### Trapped surfaces anchored on the boundary
 
@@ -156,7 +173,7 @@ example: the adaptive time step, a vanishing pressure gradient at the outer edge
 | Function | Returns |
 |---|---|
 | `collapse(amp, rm, ...)` | a `Run`: the boundary evolution, with `run.outcome` equal to `"collapse"`, `"no_collapse"` or `"trapped"` (a black hole was forming at `tmax`) |
-| `Run` | snapshots `t`, `r`, `R`, `U`, `M`, `eps`; `run.derived` (Γ, A, B, expansion, shear, `sigma_tilde`, `theta_tilde`); `save`, `load` |
+| `Run` | snapshots `t`, `r`, `R`, `U`, `M`, `eps`; `run.derived` (Γ, A, B, expansion, shear, `sigma_tilde`, `theta_tilde`, `a_tilde`, `kretschmann`); `save`, `load` |
 | `BulkGeometry(run, order)` | the bulk metric: `metric(t, r, z)`, `ricci_error`, `temperature`, `with_order("LO")`, and the boundary horizons as `bulk.boundary` |
 | `BoundaryHorizons(run)` | `t_EH`, `t_AH`, `r_AH`, `r_EH(t)`, `r_in(t)`, `r_out(t)`, `inside(t, r)` |
 | `event_horizon(bulk, t, r=None)` | a `Horizon`, z_EH(r) on the slice t; a list for a sequence of times |

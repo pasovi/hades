@@ -2,8 +2,8 @@
 
     python docs/make_figures.py
 
-Writes slice_t2000.png, slice3d_t2000.png, anchored_t4000.png, boundary.png and orders.png next
-to this file (a quarter of an hour).  The animations of the README are made by examples/movie.py.
+Writes slice_t2000.png, slice3d_t2000.png, anchored_t4000.png, boundary_kretschmann.png,
+boundary_sigma.png and orders.png next to this file (a quarter of an hour).  The animations of the README are made by examples/movie.py.
 """
 from pathlib import Path
 
@@ -30,9 +30,10 @@ ah4 = hades.apparent_horizon(bulk, t, dr=0.02)
 family = hades.anchored_horizon(bulk, t, np.arange(10, 150, 10), ah=ah4)
 hades.plot_slice(bulk, t, hades.event_horizon(bulk, t), ah4, anchored=family).figure.savefig(out / "anchored_t4000.png", dpi=130)
 
-# the boundary black hole
-ax = hades.plot_boundary(run, rmax=100, boundary=bulk.boundary)
-ax.figure.savefig(out / "boundary.png", dpi=130, bbox_inches="tight")
+# curvature and gradients on the boundary
+for quantity, name in (("kretschmann", "boundary_kretschmann.png"), ("sigma_tilde", "boundary_sigma.png")):
+    ax = hades.plot_boundary(run, quantity=quantity, rmax=100, boundary=bulk.boundary)
+    ax.figure.savefig(out / name, dpi=130, bbox_inches="tight")
 
 # how well the bulk metric solves the Einstein equations, at leading and at first order
 r, z = np.linspace(0, 160, 161), np.linspace(1, 60, 60)

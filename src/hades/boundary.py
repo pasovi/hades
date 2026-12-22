@@ -43,8 +43,12 @@ def derived_fields(run):
         theta = U'/R' + 2U/R                    expansion of the fluid
         shear = U'/R' - U/R                     shear scalar xi (sigma_rr = (2/3) B^2 xi)
         acc   = A'/A = -eps'/(4 eps)            acceleration a_r
-        sigma_tilde, theta_tilde                100 sqrt(2/3)|xi|/eps^(1/4) and 100 |theta|/eps^(1/4):
-                                                size of the first-order terms, in per cent
+        sigma_tilde, theta_tilde, a_tilde       100 sqrt(2/3)|xi|/eps^(1/4), 100 |theta|/eps^(1/4) and
+                                                100 |acc|/(B eps^(1/4)): shear, expansion and acceleration
+                                                of the fluid in units of pi T = eps^(1/4), in per cent
+        kretschmann = 48 (M/R^3 - 4 pi eps/3)^2 + (8/3)(8 pi eps)^2
+                                                R_abcd R^abcd of the boundary metric in units of l_sp^-4
+                                                (3/(2 t^4) in the unperturbed universe)
     """
     R, U, M, eps, h = run.R, run.U, run.M, run.eps, run.dr
     Rp = run.Rp if run.Rp is not None else d_odd(R, h)
@@ -61,6 +65,10 @@ def derived_fields(run):
              theta=Up / Rp + 2 * UoR, shear=Up / Rp - UoR, acc=-0.25 * epsp / eps)
     f["sigma_tilde"] = 100 * np.sqrt(2 / 3) * np.abs(f["shear"]) / eps ** 0.25
     f["theta_tilde"] = 100 * np.abs(f["theta"]) / eps ** 0.25
+    f["a_tilde"] = 100 * np.abs(f["acc"]) / (f["B"] * eps ** 0.25)
+    weyl = np.zeros_like(R)                         # M/R^3 - 4 pi eps/3, which vanishes at the origin
+    weyl[:, 1:] = M[:, 1:] / R[:, 1:] ** 3 - 4 * np.pi * eps[:, 1:] / 3
+    f["kretschmann"] = 48 * weyl ** 2 + (8 / 3) * (8 * np.pi * eps) ** 2
     return f
 
 

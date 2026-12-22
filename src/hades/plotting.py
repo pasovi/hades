@@ -15,6 +15,10 @@ LABEL_T = r"$t/\ell_{\rm sp}$"
 COLORS = dict(event="#b3262b", apparent="black", anchored="#3b6fb6", planar="0.55", shell="0.4")
 LABELS = dict(event="event horizon", limited="event horizon (limited by end of data)", held="event horizon (held: limited by end of data)", apparent="apparent horizon", anchored="anchored trapped surfaces", planar=r"$1/\pi T$",
               bnd_event="boundary event horizon", shell="boundary trapped shell")
+# the boundary diagnostics of the paper: label, top of the colour range, bottom (None: linear from 0; a number: logarithmic)
+BOUNDARY_MAPS = dict(sigma_tilde=(r"$\tilde\sigma\ [\%]$", 10.0, None), theta_tilde=(r"$\tilde\theta\ [\%]$", 50.0, None),
+                     a_tilde=(r"$\tilde a\ [\%]$", 5.0, None), kretschmann=(r"$\ell_{\rm sp}^4\,K$", 1.0, 1e-15))
+RAINBOW = ["#6549A3", "#5969C3", "#3F8AD1", "#37A9CA", "#29C1B3", "#6ACD84", "#B8CB52", "#E5B52B", "#EF912A", "#E26D35", "#C94E3D", "#A8353A"]
 MS_EH, LW_SHELL = 13.0, 3.0                        # boundary markers (points): size of the triangle, thickness of the bar
 
 
@@ -171,27 +175,56 @@ def plot_slice(bulk, t, eh=None, ah=None, anchored=None, ax=None, rmax=None, zma
     return ax
 
 
-def plot_boundary(run, ax=None, quantity="eps", rmax=None, boundary=None):
-    """Boundary spacetime diagram: log10(eps/eps(r_max)) (or the lapse, quantity="A") over
-    (r, t) with the apparent horizon (dashed) and the event horizon (solid).  Returns the axes."""
+def plot_boundary(run, ax=None, quantity="eps", rmax=None, boundary=None, vmax=None, vmin=None):
+    """Boundary spacetime diagram: a field over (r, t) with the horizons of the boundary black
+    hole.  Returns the axes.
+
+    quantity   "kretschmann": l_sp^4 K, the curvature invariant R_abcd R^abcd of the boundary
+               metric, on a logarithmic colour scale from vmin = 1e-15 to vmax = 1;
+               "sigma_tilde", "theta_tilde", "a_tilde": shear, expansion and acceleration of the
+               fluid in units of the temperature, in per cent, from 0 to vmax = 10, 50 and 5;
+               "eps" (default): log10 of the energy density over its value at the outer edge;
+               "A": the lapse.
+    vmax, vmin the colour range of the first four, if not the one above (vmin: kretschmann only).
+
+    The first four are drawn as in the paper: values above the range are white, the event
+    horizon is the solid black curve, the apparent horizon the dashed one and the inner
+    marginally trapped surface the dotted one.
+    """
     import matplotlib.pyplot as plt
     from .boundary import BoundaryHorizons
+    if quantity not in ("eps", "A") and quantity not in BOUNDARY_MAPS:
+        raise ValueError(f"quantity must be one of {['eps', 'A', *BOUNDARY_MAPS]}, not {quantity!r}")
     if ax is None:
         _, ax = plt.subplots(figsize=(6, 4.6))
     b = BoundaryHorizons(run) if boundary is None else boundary
     rmax = run.r[-1] if rmax is None else rmax
     k = run.r <= rmax
-    if quantity == "A":
-        data, lab = run.derived["A"][:, k], r"$A$"
-    else:
-        data, lab = np.log10(run.eps[:, k] / run.eps[:, -1:]), r"$\log_{10}\,\epsilon/\epsilon_\infty$"
-    im = ax.pcolormesh(run.r[k], run.t, data, shading="auto", cmap="viridis", rasterized=True)
-    ax.figure.colorbar(im, ax=ax, label=lab)
     ok = np.isfinite(b._r_out)
-    if ok.any():
-        ax.plot(b._r_out[ok], run.t[ok], "w--", lw=1.3); ax.plot(b._r_in[ok], run.t[ok], "w--", lw=1.3)
-    if b.exists:
-        ax.plot(b.eh_r, b.eh_t, "w-", lw=1.6)
+    if quantity in BOUNDARY_MAPS:
+        from matplotlib.colors import LinearSegmentedColormap, LogNorm, Normalize
+        lab, top, bottom = BOUNDARY_MAPS[quantity]
+        top = top if vmax is None else vmax
+        norm = Normalize(0.0, top) if bottom is None else LogNorm(bottom if vmin is None else vmin, top, clip=False)
+        cmap = LinearSegmentedColormap.from_list("hades_rainbow", RAINBOW); cmap.set_over("white")
+        im = ax.pcolormesh(run.r[k], run.t, run.derived[quantity][:, k], shading="auto", cmap=cmap, norm=norm, rasterized=True)
+        ax.figure.colorbar(im, ax=ax, label=lab, extend="max")
+        if ok.any():
+            ax.plot(b._r_out[ok], run.t[ok], "k--", lw=1.8); ax.plot(b._r_in[ok], run.t[ok], "k:", lw=1.8)
+        if b.exists:
+            ax.plot(b.eh_r, b.eh_t, "k-", lw=2.4)
+        ax.set_ylim(0, run.t[-1])
+    else:
+        if quantity == "A":
+            data, lab = run.derived["A"][:, k], r"$A$"
+        else:
+            data, lab = np.log10(run.eps[:, k] / run.eps[:, -1:]), r"$\log_{10}\,\epsilon/\epsilon_\infty$"
+        im = ax.pcolormesh(run.r[k], run.t, data, shading="auto", cmap="viridis", rasterized=True)
+        ax.figure.colorbar(im, ax=ax, label=lab)
+        if ok.any():
+            ax.plot(b._r_out[ok], run.t[ok], "w--", lw=1.3); ax.plot(b._r_in[ok], run.t[ok], "w--", lw=1.3)
+        if b.exists:
+            ax.plot(b.eh_r, b.eh_t, "w-", lw=1.6)
     ax.set_xlim(0, rmax); ax.set_xlabel(LABEL_R); ax.set_ylabel(LABEL_T)
     return ax
 
