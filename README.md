@@ -131,6 +131,9 @@ horizon, the dashed one the apparent horizon and the dotted one the inner margin
 surface; white is above the colour range. The same fields are in `run.derived` as arrays
 over `(t, r)`.
 
+Without `quantity`, `plot_boundary(run)` draws the energy density divided by its value at the
+outer edge of the grid, on a logarithmic scale; `quantity="A"` draws the lapse.
+
 ### Trapped surfaces anchored on the boundary
 
 ```python
