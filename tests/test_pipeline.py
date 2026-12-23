@@ -30,6 +30,20 @@ def test_boundary_black_hole(collapse_run, collapse_bulk):
 def test_einstein_equations(collapse_bulk):
     assert collapse_bulk.ricci_error(500.0, 40.0, 30.0) == pytest.approx(0.024, abs=0.005)
     assert collapse_bulk.with_order("LO").ricci_error(500.0, 40.0, 30.0) == pytest.approx(-3.06, abs=0.05)
+    assert collapse_bulk.ricci_squared_error(500.0, 40.0, 30.0) == pytest.approx(0.047, abs=0.01)   # twice the above while small
+    assert collapse_bulk.with_order("LO").ricci_squared_error(500.0, 40.0, 30.0) == pytest.approx(6.23, abs=0.1)
+
+
+def test_formation_of_the_trapped_shell(collapse_run, collapse_bulk):
+    """The formation point does not depend on how densely the run is stored."""
+    run, b = collapse_run, collapse_bulk.boundary
+    half = hades.Run(run.t, run.r[::2], run.R[:, ::2], run.U[:, ::2], run.M[:, ::2], run.eps[:, ::2],
+                     run.Rp[:, ::2], run.Up[:, ::2], run.epsp[:, ::2])
+    c = hades.BoundaryHorizons(half)
+    assert c.t_AH == pytest.approx(b.t_AH, abs=1e-3) and c.r_AH == pytest.approx(b.r_AH, abs=1e-4)
+    k = np.flatnonzero(np.isfinite(b._r_out))[0]                  # first stored snapshot with a trapped shell
+    assert b.r_in(b.t_AH + 0.5) < b.r_AH < b.r_out(b.t_AH + 0.5)
+    assert b._model(run.t[k])[1] == pytest.approx(b._r_out[k], abs=0.02)
 
 
 def test_event_horizon_funnel(collapse_bulk):

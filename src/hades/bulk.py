@@ -172,17 +172,29 @@ class BulkGeometry:
         return self.metric_from_scalars(self.scalars(t, r.ravel(), order=2 if second else 1), 1 / z.ravel())
 
     # ------------------------------------------------------------------ Einstein equations
-    def ricci_scalar(self, t, r, z):
-        """Ricci scalar at (t, r, z), vectorised over r and z.  It is -20 for a solution of the
-        Einstein equations with unit AdS radius."""
+    def _curvature(self, invariant, t, r, z):
         r, z = np.broadcast_arrays(np.asarray(r, float), np.asarray(z, float))
         m = self.metric_from_scalars(self.scalars(t, r.ravel(), order=2), 1 / z.ravel())
         args = [m[c + s] for c in COMPS for s in SUF2] + [m["A" + s] for s in ("", "_t", "_r", "_tt", "_tr", "_rr")]
-        return np.reshape(gen.ricci(*args), r.shape)
+        return np.reshape(invariant(*args), r.shape)
+
+    def ricci_scalar(self, t, r, z):
+        """Ricci scalar at (t, r, z), vectorised over r and z.  It is -20 for a solution of the
+        Einstein equations with unit AdS radius."""
+        return self._curvature(gen.ricci, t, r, z)
 
     def ricci_error(self, t, r, z):
         """Delta_R = 100 (R + 20)/20, the violation of the Einstein equations in per cent."""
         return 100 * (self.ricci_scalar(t, r, z) + 20) / 20
+
+    def ricci_squared(self, t, r, z):
+        """R_mn R^mn at (t, r, z), vectorised over r and z.  It is 80 for a solution of the
+        Einstein equations with unit AdS radius."""
+        return self._curvature(gen.ricci_squared, t, r, z)
+
+    def ricci_squared_error(self, t, r, z):
+        """Delta_R2 = 100 |R_mn R^mn - 80|/80, in per cent."""
+        return 100 * np.abs(self.ricci_squared(t, r, z) - 80) / 80
 
     # ------------------------------------------------------------------ for the compiled kernel
     def kernel_args(self):

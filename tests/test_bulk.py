@@ -37,6 +37,7 @@ def test_first_order_metric_solves_einstein_in_flrw(flrw_bulk):
     r = np.array([10.0, 60.0, 120.0])[:, None]; z = np.array([5.0, 40.0, 150.0])[None, :]
     t = 1000.0
     assert np.abs(flrw_bulk.ricci_error(t, r, z)).max() < 1e-6          # per cent
+    assert flrw_bulk.ricci_squared_error(t, r, z).max() < 1e-6
     lo = flrw_bulk.with_order("LO").ricci_scalar(t, r, z)
     assert np.allclose(lo + 20, -12 * z / t * np.ones_like(r), rtol=1e-5)   # leading order misses the Hubble term
 

@@ -6,7 +6,8 @@ R, U, M, eps and their radial derivatives.
 """
 import numpy as np
 from scipy.integrate import solve_ivp
-from scipy.interpolate import RectBivariateSpline
+from scipy.interpolate import CubicSpline, RectBivariateSpline
+from scipy.optimize import brentq
 
 
 # ---- fourth-order radial derivatives, parity-aware at r = 0 (for data without stored derivatives)
@@ -88,41 +89,48 @@ def trapped_shell(run):
     return r_in, r_out
 
 
-def ah_formation(run, window=12.0, half=None):
-    """Formation of the trapped shell.  Gamma + U is fitted with a parabola in r around its minimum
-    on the snapshots within `window` of the first trapped one; the trapped shell appears when the
-    minimum of the parabola crosses zero.  Returns (t_star, r_star, model) with
-    model(t) -> (r_in, r_out) (NaN before t_star), or (nan, nan, None) if nothing is trapped."""
+def _radial_minimum(r, g, n=12):
+    """Minimum over r of the cubic spline through the samples g(r): (position, value, second
+    derivative).  The spline uses the n grid points on either side of the smallest sample."""
+    j = int(np.clip(np.nanargmin(g), n, r.size - n - 1))
+    s = CubicSpline(r[j - n:j + n + 1], g[j - n:j + n + 1])
+    x = s.derivative().roots(extrapolate=False)
+    x = x[np.isfinite(x) & (s(x, 2) > 0)]
+    if x.size == 0:                                   # no interior minimum: keep the grid point
+        return r[j], g[j], (g[j - 1] - 2 * g[j] + g[j + 1]) / (r[j + 1] - r[j]) ** 2
+    x = x[np.argmin(s(x))]
+    return float(x), float(s(x)), float(s(x, 2))
+
+
+def ah_formation(run, window=12.0):
+    """Formation of the trapped shell.  On each snapshot within `window` of the first trapped one
+    (at least three snapshots on either side), Gamma + U is interpolated with a cubic spline in r
+    and its minimum is located; the trapped shell appears when that minimum crosses zero.
+    Returns (t_star, r_star, model) with model(t) -> (r_in, r_out) (NaN before t_star), or
+    (nan, nan, None) if nothing is trapped."""
     g = run.derived["Gamma"] + run.U
     t, r = run.t, run.r
     trapped = np.nanmin(g, axis=1) <= 0
     if not trapped.any():
         return np.nan, np.nan, None
-    if half is None:
-        half = max(2, int(round(0.32 / run.dr)))      # about +-0.32 in r, whatever the stored spacing
-    k1 = np.argmax(trapped)
-    ts, ms, ks, rms = [], [], [], []
-    for k in range(t.size):
-        if abs(t[k] - t[k1]) > window:
-            continue
-        j = int(np.clip(np.nanargmin(g[k]), half, r.size - half - 1))
-        x = r[j - half:j + half + 1] - r[j]
-        c = np.polyfit(x, g[k, j - half:j + half + 1], 2)
-        kappa = 2 * c[0]
-        ts.append(t[k]); ks.append(kappa); rms.append(r[j] - c[1] / kappa); ms.append(c[2] - c[1] ** 2 / (2 * kappa))
-    ts, ms, ks, rms = map(np.array, (ts, ms, ks, rms))
+    k1 = int(np.argmax(trapped))
+    near = np.abs(t - t[k1]) <= window
+    near[max(k1 - 3, 0):k1 + 4] = True
+    ts = t[near]
+    rms, ms, ks = (np.array(v) for v in zip(*(_radial_minimum(r, g[k]) for k in np.flatnonzero(near))))
     i = np.argmax(ms <= 0)
     if i == 0:
         return ts[0], rms[0], None
-    t_star = ts[i - 1] - ms[i - 1] * (ts[i] - ts[i - 1]) / (ms[i] - ms[i - 1])
-    r_star = np.interp(t_star, ts, rms)
+    in_time = (lambda y: CubicSpline(ts, y)) if ts.size >= 4 else (lambda y: (lambda tt: np.interp(tt, ts, y)))
+    m_of_t, r_of_t, k_of_t = in_time(ms), in_time(rms), in_time(ks)
+    t_star = brentq(m_of_t, ts[i - 1], ts[i], xtol=1e-12 * ts[i])
+    r_star = float(r_of_t(t_star))
 
     def model(tt):
-        tt = np.asarray(tt, float)
-        m = np.interp(tt, ts, ms); kap = np.interp(tt, ts, ks); rm = np.interp(tt, ts, rms)
-        hw = np.sqrt(np.maximum(-2 * m / kap, 0.0))
+        tt = np.clip(np.asarray(tt, float), ts[0], ts[-1])
+        hw = np.sqrt(np.maximum(-2 * m_of_t(tt) / k_of_t(tt), 0.0))
         hw = np.where(tt < t_star, np.nan, hw)
-        return rm - hw, rm + hw
+        return r_of_t(tt) - hw, r_of_t(tt) + hw
     return t_star, r_star, model
 
 
@@ -199,7 +207,8 @@ class BoundaryHorizons:
         if not ok.any():
             return out
         grid = self._r_in if which == 0 else self._r_out
-        late = t >= self.t_AH + switch if self._model is not None else np.ones(t.shape, bool)
+        # the formation model up to `switch` after t_AH, or up to the first trapped snapshot if later
+        late = t >= max(self.t_AH + switch, self._t[ok][0]) if self._model is not None else np.ones(t.shape, bool)
         out[late] = np.interp(t[late], self._t[ok], grid[ok], left=np.nan)
         if self._model is not None:
             out[~late] = self._model(t[~late])[which]

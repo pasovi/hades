@@ -149,6 +149,7 @@ hades.plot_slice(bulk, 4000, hades.event_horizon(bulk, 4000), ah, anchored=famil
 ```python
 bulk.ricci_error(500, 40, 30)                     # +0.024 %: violation of the Einstein equations at (t, r, z)
 bulk.with_order("LO").ricci_error(500, 40, 30)    # -3.06 % at leading order
+bulk.ricci_squared_error(500, 40, 30)             # 0.047 %: the same for R_mn R^mn, which is 80 for a solution
 ```
 
 <p align="center"><img src="docs/orders.png" width="70%" alt="Error of the Ricci scalar at leading and first order"></p>
@@ -177,7 +178,7 @@ example: the adaptive time step, a vanishing pressure gradient at the outer edge
 |---|---|
 | `collapse(amp, rm, ...)` | a `Run`: the boundary evolution, with `run.outcome` equal to `"collapse"`, `"no_collapse"` or `"trapped"` (a black hole was forming at `tmax`) |
 | `Run` | snapshots `t`, `r`, `R`, `U`, `M`, `eps`; `run.derived` (Γ, A, B, expansion, shear, `sigma_tilde`, `theta_tilde`, `a_tilde`, `kretschmann`); `save`, `load` |
-| `BulkGeometry(run, order)` | the bulk metric: `metric(t, r, z)`, `ricci_error`, `temperature`, `with_order("LO")`, and the boundary horizons as `bulk.boundary` |
+| `BulkGeometry(run, order)` | the bulk metric: `metric(t, r, z)`, `ricci_error`, `ricci_squared_error`, `temperature`, `with_order("LO")`, and the boundary horizons as `bulk.boundary` |
 | `BoundaryHorizons(run)` | `t_EH`, `t_AH`, `r_AH`, `r_EH(t)`, `r_in(t)`, `r_out(t)`, `inside(t, r)` |
 | `event_horizon(bulk, t, r=None)` | a `Horizon`, z_EH(r) on the slice t; a list for a sequence of times |
 | `apparent_horizon(bulk, t, dr=0.1)` | a `Horizon`, the marginally outer trapped surface that closes at r = 0 |
