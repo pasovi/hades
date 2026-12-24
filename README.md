@@ -17,7 +17,7 @@ perturbation amplitude ──► collapse on the boundary ──► bulk metric 
    (width, amplitude)        (Misner–Sharp, FLRW)       (fluid/gravity)   trapped surfaces, figures, movies
 ```
 
-HAdES is the code of the paper *Gravitational Collapse at the Boundary* (in preparation). The
+HAdES is the code of the paper *Gravitational collapse at the boundary* ([arXiv:2612.39745](https://arxiv.org/abs/2612.39745)). The
 default settings are those of its reference run.
 
 ## Features
